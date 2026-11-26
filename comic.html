@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<title>AI 團隊漫畫簡報</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Bangers&display=swap">
+<style>
+/* Layout: phone-first single column player (max 440px). Stage renders the page as A (pop-art comic) or C (group chat); control bar at bottom */
+:root{
+  --outer:#16181d; --ink:#111; --pop:#ffd400; --red:#e0262b; --paper:#fff; --cap:#fff3b0;
+  --chat:#8eaecb; --chatTop:#24364b; --mine:#9de07b; --muted:#6b7280;
+  --ui:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{background:var(--outer);font-family:var(--ui);margin:0;overflow:hidden;color:#eef1f6}
+.app{height:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;position:relative;background:#000}
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden;cursor:pointer}
+.av{width:38px;height:38px;flex:none;display:block}
+.who{display:flex;flex-direction:column;align-items:center;gap:1px;flex:none}
+.who small{font-size:10px;font-weight:700;line-height:1.2}
+
+/* style switch */
+.switch{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:10px;z-index:5;display:flex;background:rgba(0,0,0,.55);border-radius:999px;padding:3px}
+.switch button{font:inherit;font-size:12px;color:#fff;background:transparent;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
+.switch button[aria-pressed="true"]{background:#fff;color:#111;font-weight:700}
+.switch button:focus-visible{outline:2px solid #7ea0f5}
+
+/* ---------- A: pop-art ---------- */
+.A{background:var(--pop);padding:14px max(12px,env(safe-area-inset-left,0px)) 10px max(12px,env(safe-area-inset-right,0px))}
+.A .hd{padding-right:96px;margin-bottom:10px}
+.A .ep{font-family:"Bangers","Noto Sans TC";font-size:18px;letter-spacing:.06em;color:var(--ink)}
+.A h1{margin:0;font-size:30px;font-weight:900;color:var(--ink);line-height:1.15;text-wrap:balance;text-shadow:2px 2px 0 #fff}
+.A .feed{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;gap:9px;overflow:hidden}
+.A .panel{background:var(--paper);border:3px solid var(--ink);padding:9px;display:flex;gap:9px;align-items:center;position:relative;flex:none;background-image:radial-gradient(#e6e6e6 1.2px,transparent 1.3px);background-size:6px 6px;animation:popIn .45s cubic-bezier(.2,1.4,.4,1) both}
+.A .panel.r{flex-direction:row-reverse}
+.A .panel.dim{filter:grayscale(1);opacity:.7}
+.A .who small{color:var(--ink)}
+.A .bub{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:6px 11px;font-size:15px;font-weight:700;color:var(--ink);line-height:1.45}
+.A .cap{background:var(--cap);border:3px solid var(--ink);padding:7px 11px;font-size:14px;font-weight:700;color:var(--ink);flex:none;align-self:flex-start;max-width:92%;animation:popIn .35s ease both}
+.A .shot{display:block;width:120px;height:66px;margin-top:6px;border:2px solid var(--ink);border-radius:6px;background:linear-gradient(135deg,#ffd9a8,#f0907a)}
+.A .pow{position:absolute;right:8px;top:-8px;font-family:"Bangers";font-size:28px;color:var(--red);text-shadow:1.5px 1.5px 0 var(--ink);animation:stamp .35s .45s cubic-bezier(.2,1.6,.4,1) both;pointer-events:none}
+@keyframes popIn{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes stamp{from{opacity:0;transform:rotate(-8deg) scale(2.2)}to{opacity:1;transform:rotate(-8deg) scale(1)}}
+
+/* ---------- C: group chat ---------- */
+.C{background:var(--chat)}
+.C .top{background:var(--chatTop);color:#fff;padding:10px max(14px,env(safe-area-inset-left,0px)) 10px max(14px,env(safe-area-inset-left,0px));padding-right:110px;line-height:1.35}
+.C .top b{font-size:15px;display:block}.C .top span{font-size:11px;opacity:.7}
+.C .pin{background:#fff;color:#111;margin:8px 10px 0;border-radius:10px;padding:8px 12px;font-size:13px;display:flex;gap:8px;align-items:baseline;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.C .pin em{font-style:normal;font-size:11px;color:#fff;background:#24364b;border-radius:4px;padding:0 6px;flex:none}
+.C .pin b{font-size:15px}
+.C .log{flex:1;min-height:0;padding:10px max(10px,env(safe-area-inset-left,0px)) 10px max(10px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;justify-content:flex-end;gap:9px;overflow:hidden}
+.C .msg{display:flex;gap:7px;align-items:flex-start;max-width:88%;flex:none;animation:rise .3s ease both}
+.C .msg .av{width:32px;height:32px}
+.C .nm{font-size:11px;color:#1d2a38;margin-bottom:2px}
+.C .t{background:#fff;color:#111;border-radius:4px 16px 16px 16px;padding:7px 11px;font-size:15px;line-height:1.5}
+.C .me{align-self:flex-end;flex-direction:row-reverse}.C .me .nm{text-align:right}
+.C .me .t{background:var(--mine);border-radius:16px 4px 16px 16px}
+.C .msg.dim .t{background:#d8dce3;color:#555}
+.C .sys{align-self:center;background:rgba(0,0,0,.28);color:#fff;font-size:12px;padding:3px 12px;border-radius:999px;flex:none;max-width:92%;text-align:center;animation:rise .3s ease both}
+.C .shot{display:grid;place-items:center;width:140px;height:80px;border-radius:10px;background:linear-gradient(135deg,#ffd9a8,#f0907a);margin-top:5px;font-size:12px;color:#5a2414;font-weight:700}
+.C .typing .t{display:flex;gap:4px;padding:11px 13px}
+.C .typing i{width:6px;height:6px;border-radius:50%;background:#8a93a6;animation:dot 1s infinite}
+.C .typing i:nth-child(2){animation-delay:.15s}.C .typing i:nth-child(3){animation-delay:.3s}
+.C .notif{position:absolute;left:10px;right:10px;top:10px;background:rgba(255,255,255,.97);color:#111;border-radius:14px;padding:9px 11px;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.3);display:flex;gap:9px;align-items:center;animation:drop .4s ease both;z-index:6}
+.C .notif b{display:block;font-size:12px;color:#555}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes dot{0%,60%,100%{opacity:.3}30%{opacity:1}}
+@keyframes drop{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:none}}
+
+/* ---------- visual cards (shared by both styles) ---------- */
+.card{flex:none;align-self:stretch;background:#fff;color:#111;padding:12px;position:relative}
+.A .card{border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);animation:popIn .45s cubic-bezier(.2,1.4,.4,1) both}
+.C .card{border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.2);animation:rise .35s ease both}
+.ct{font-size:11px;letter-spacing:.12em;color:#6b7280;font-weight:700;margin-bottom:8px}
+.card svg.av{width:34px;height:34px}
+.cov{display:flex;justify-content:space-around;padding:4px 0}
+.cov .av{width:54px!important;height:54px!important;animation:bounceIn .5s cubic-bezier(.2,1.6,.4,1) both}
+.cov .av:nth-child(2){animation-delay:.25s}.cov .av:nth-child(3){animation-delay:.5s}.cov .av:nth-child(4){animation-delay:.75s}
+.cov-t{font-size:22px;font-weight:900;text-align:center;margin-top:8px}
+@keyframes bounceIn{from{opacity:0;transform:scale(.3) translateY(20px)}to{opacity:1;transform:none}}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g2>div{display:flex;align-items:center;gap:8px;background:#f3f4f6;border-radius:8px;padding:6px 8px;font-weight:700;font-size:14px}
+.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;text-align:center;font-size:11px;font-weight:700}
+.route .st{display:flex;flex-direction:column;align-items:center;gap:4px}
+.route .ic{width:34px;height:34px}
+.track{position:relative;height:4px;background:#e5e7eb;border-radius:2px;margin:12px 10% 2px}
+.track i{position:absolute;top:-4px;width:12px;height:12px;border-radius:50%;background:#d97757;box-shadow:0 0 0 4px rgba(217,119,87,.25);animation:run 3.2s ease-in-out infinite}
+@keyframes run{0%{left:0}100%{left:calc(100% - 12px)}}
+.rl{display:flex;flex-direction:column;gap:6px}
+.rl div{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700;padding:6px 9px;border-radius:8px;animation:rise .3s both}
+.rl div:nth-child(2){animation-delay:.3s}.rl div:nth-child(3){animation-delay:.6s}.rl div:nth-child(4){animation-delay:1s}.rl div:nth-child(5){animation-delay:1.4s}
+.rl .no{background:#fde8e8;color:#b42318}.rl .wait{background:#fff4d6;color:#8a5a00}.rl .off{background:#eef1f6;color:#374151}
+.rl .mk{width:20px;text-align:center;font-weight:900}
+.dash{stroke-dasharray:5 5;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-20}}
+.fg{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px}
+.fg .doc{width:54px;height:66px;border:2px solid #111;border-radius:6px;background:repeating-linear-gradient(#fff 0 8px,#d1d5db 8px 10px);animation:vanish 3.6s ease-in-out infinite;flex:none}
+.fg .lbl{font-size:13px;font-weight:700;text-align:center;flex:1}
+.fg .arr{font-size:22px;font-weight:900;color:#9ca3af}
+@keyframes vanish{0%,35%{opacity:1;filter:none;transform:none}70%,100%{opacity:0;filter:blur(6px);transform:scale(1.35)}}
+.br{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px 8px;align-items:center}
+.br .tags{display:flex;flex-wrap:wrap;gap:4px}
+.br .tags span{font-size:12px;font-weight:700;padding:2px 7px;border-radius:6px}
+.pt{background:#e6f6ec;color:#16703a}.ng{background:#fde8e8;color:#b42318}
+.post .ph{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.post .ph small{display:block;font-weight:400;color:#6b7280;font-size:11px}
+.post .pimg{height:110px;border-radius:8px;margin:8px 0;background:linear-gradient(135deg,#ffd9a8,#f0907a 60%,#c2622d);display:grid;place-items:center;color:#fff;font-weight:900;font-size:18px;text-shadow:0 1px 4px rgba(0,0,0,.3)}
+.post .pl{height:8px;border-radius:4px;background:#e5e7eb;margin-top:6px}.post .pl.s{width:60%}
+.post .ok{position:absolute;right:12px;top:12px;border:3px solid #16a34a;color:#16a34a;font-weight:900;padding:2px 8px;transform:rotate(8deg);animation:stamp .35s .6s cubic-bezier(.2,1.6,.4,1) both;font-size:14px}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rk{border:2px solid #111;border-radius:8px;padding:8px;font-size:13px;font-weight:700;line-height:1.4;animation:bounceIn .4s both}
+.rk:nth-child(2){animation-delay:.3s}.rk:nth-child(3){animation-delay:.6s}.rk:nth-child(4){animation-delay:.9s}
+.rk b{display:block;font-size:20px;line-height:1.1}
+.qz .q{font-weight:900;font-size:17px;margin-bottom:10px;line-height:1.4}
+.qz .opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.qz .opt{background:#f3f4f6;border:2px solid transparent;border-radius:10px;padding:7px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:10.5px;font-weight:700;color:#111;cursor:pointer}
+.qz .opt:focus-visible{outline:2px solid #2f5bd3}
+.qz .opt.ok{border-color:#16a34a;background:#dcfce7}.qz .opt.bad{border-color:#dc2626;background:#fee2e2;animation:shake .3s}
+.qz .fb{font-size:14px;margin-top:8px;min-height:1.5em;font-weight:700}
+.qz .score{font-size:12px;color:#6b7280;float:right}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (prefers-reduced-motion: reduce){.card,.cov .av,.rl div,.rk,.track i,.fg .doc,.dash,.post .ok{animation:none}}
+
+.sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,560px);max-height:72vh;overflow:auto;z-index:8;background:#fff;color:#1b1f27;border-radius:18px 18px 0 0;padding:18px max(18px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));box-shadow:0 -10px 30px rgba(0,0,0,.45);font-size:15px;line-height:1.7;animation:up .3s ease both}
+.sheet h2{margin:0 0 10px;font-size:19px;font-weight:900;padding-right:56px}
+.sheet .x{position:sticky;top:0;float:right;font:inherit;font-size:13px;border:0;background:#eef1f6;color:#1b1f27;border-radius:999px;padding:5px 12px;cursor:pointer}
+.sheet p{margin:0 0 10px}.sheet ul,.sheet ol{margin:0 0 10px;padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+.sheet dl{margin:0 0 10px;display:flex;flex-direction:column;gap:8px}.sheet dt{font-weight:900}.sheet dd{margin:0;color:#3d4452}
+.sheet .n{color:#5a6170;font-size:14px}
+@keyframes up{from{transform:translate(-50%,30px);opacity:0}to{transform:translateX(-50%);opacity:1}}
+/* desktop: phone column + detail panel side by side */
+@media (min-width:1000px) and (min-aspect-ratio:1/1){
+  body{display:flex;justify-content:center;align-items:stretch;gap:28px;padding-block:24px}
+  .app{margin:0;width:460px;max-width:460px;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .sheet{position:static;transform:none;width:420px;max-height:none;align-self:stretch;border-radius:22px;animation:none;padding:24px 26px}
+  .sheet .x,#more{display:none}
+  .sheet h2{padding-right:0}
+}
+/* control bar */
+.ctrl{flex:none;display:flex;align-items:center;gap:6px;background:#0e1015;padding:8px max(10px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));border-top:1px solid rgba(255,255,255,.08)}
+.ctrl button{font:inherit;font-size:14px;color:#eef1f6;background:rgba(255,255,255,.07);border:0;border-radius:10px;padding:9px 12px;cursor:pointer;white-space:nowrap}
+.ctrl button:focus-visible{outline:2px solid #7ea0f5}
+.ctrl button[aria-pressed="true"]{background:#2f5bd3}
+.prog{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0;padding:0 4px}
+.prog .n{font-size:12px;color:#9aa2b1;font-variant-numeric:tabular-nums;text-align:center}
+.bars{display:flex;gap:3px}
+.bars i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.15)}
+.bars i.on{background:#eef1f6}
+.hint{position:absolute;left:50%;top:46%;transform:translateX(-50%);font-size:12px;background:rgba(0,0,0,.6);color:#fff;padding:3px 10px;border-radius:999px;pointer-events:none;transition:opacity .4s;z-index:4;white-space:nowrap}
+@media (prefers-reduced-motion: reduce){.A .panel,.A .cap,.A .pow,.C .msg,.C .sys,.C .notif{animation:none}}
+</style>
+
+
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8df7"/><stop offset=".6" stop-color="#9b72f2"/><stop offset="1" stop-color="#e86aa6"/></linearGradient>
+    <symbol id="av-claude" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#fbeee6"/><svg x="5" y="5" width="30" height="30" viewBox="0 0 24 24"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z" fill="#D97757" fill-rule="nonzero"></path></svg></symbol>
+    <symbol id="av-grok" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#111111"/><svg x="8" y="8" width="24" height="24" viewBox="0 0 24 24"><path fill="#ffffff" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"></path></svg></symbol>
+    <symbol id="av-codex" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#ffffff"/><svg x="5" y="5" width="30" height="30" viewBox="0 0 24 24"><path d="M19.503 0H4.496A4.496 4.496 0 000 4.496v15.007A4.496 4.496 0 004.496 24h15.007A4.496 4.496 0 0024 19.503V4.496A4.496 4.496 0 0019.503 0z" fill="#fff"></path><path d="M9.064 3.344a4.578 4.578 0 012.285-.312c1 .115 1.891.54 2.673 1.275.01.01.024.017.037.021a.09.09 0 00.043 0 4.55 4.55 0 013.046.275l.047.022.116.057a4.581 4.581 0 012.188 2.399c.209.51.313 1.041.315 1.595a4.24 4.24 0 01-.134 1.223.123.123 0 00.03.115c.594.607.988 1.33 1.183 2.17.289 1.425-.007 2.71-.887 3.854l-.136.166a4.548 4.548 0 01-2.201 1.388.123.123 0 00-.081.076c-.191.551-.383 1.023-.74 1.494-.9 1.187-2.222 1.846-3.711 1.838-1.187-.006-2.239-.44-3.157-1.302a.107.107 0 00-.105-.024c-.388.125-.78.143-1.204.138a4.441 4.441 0 01-1.945-.466 4.544 4.544 0 01-1.61-1.335c-.152-.202-.303-.392-.414-.617a5.81 5.81 0 01-.37-.961 4.582 4.582 0 01-.014-2.298.124.124 0 00.006-.056.085.085 0 00-.027-.048 4.467 4.467 0 01-1.034-1.651 3.896 3.896 0 01-.251-1.192 5.189 5.189 0 01.141-1.6c.337-1.112.982-1.985 1.933-2.618.212-.141.413-.251.601-.33.215-.089.43-.164.646-.227a.098.098 0 00.065-.066 4.51 4.51 0 01.829-1.615 4.535 4.535 0 011.837-1.388zm3.482 10.565a.637.637 0 000 1.272h3.636a.637.637 0 100-1.272h-3.636zM8.462 9.23a.637.637 0 00-1.106.631l1.272 2.224-1.266 2.136a.636.636 0 101.095.649l1.454-2.455a.636.636 0 00.005-.64L8.462 9.23z" fill="url(#lobe-icons-codex-_R_0_)"></path><defs><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-codex-_R_0_" x1="12" x2="12" y1="3" y2="21"><stop stop-color="#B1A7FF"></stop><stop offset=".5" stop-color="#7A9DFF"></stop><stop offset="1" stop-color="#3941FF"></stop></linearGradient></defs></svg></symbol>
+    <symbol id="av-agy" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#ffffff"/><svg x="7" y="7" width="26" height="26" viewBox="0 0 24 24"><mask height="23" id="lobe-icons-antigravity-0-_R_0_" maskUnits="userSpaceOnUse" width="24" x="0" y="1"><path d="M21.751 22.607c1.34 1.005 3.35.335 1.508-1.508C17.73 15.74 18.904 1 12.037 1 5.17 1 6.342 15.74.815 21.1c-2.01 2.009.167 2.511 1.507 1.506 5.192-3.517 4.857-9.714 9.715-9.714 4.857 0 4.522 6.197 9.714 9.715z" fill="#fff"></path></mask><g mask="url(#lobe-icons-antigravity-0-_R_0_)"><g filter="url(#lobe-icons-antigravity-1-_R_0_)"><path d="M-1.018-3.992c-.408 3.591 2.686 6.89 6.91 7.37 4.225.48 7.98-2.043 8.387-5.633.408-3.59-2.686-6.89-6.91-7.37-4.225-.479-7.98 2.043-8.387 5.633z" fill="#FFE432"></path></g><g filter="url(#lobe-icons-antigravity-2-_R_0_)"><path d="M15.269 7.747c1.058 4.557 5.691 7.374 10.348 6.293 4.657-1.082 7.575-5.653 6.516-10.21-1.058-4.556-5.691-7.374-10.348-6.292-4.657 1.082-7.575 5.653-6.516 10.21z" fill="#FC413D"></path></g><g filter="url(#lobe-icons-antigravity-3-_R_0_)"><path d="M-12.443 10.804c1.338 4.703 7.36 7.11 13.453 5.378 6.092-1.733 9.947-6.95 8.61-11.652C8.282-.173 2.26-2.58-3.833-.848-9.925.884-13.78 6.1-12.443 10.804z" fill="#00B95C"></path></g><g filter="url(#lobe-icons-antigravity-4-_R_0_)"><path d="M-12.443 10.804c1.338 4.703 7.36 7.11 13.453 5.378 6.092-1.733 9.947-6.95 8.61-11.652C8.282-.173 2.26-2.58-3.833-.848-9.925.884-13.78 6.1-12.443 10.804z" fill="#00B95C"></path></g><g filter="url(#lobe-icons-antigravity-5-_R_0_)"><path d="M-7.608 14.703c3.352 3.424 9.126 3.208 12.896-.483 3.77-3.69 4.108-9.459.756-12.883C2.69-2.087-3.083-1.871-6.853 1.82c-3.77 3.69-4.108 9.458-.755 12.883z" fill="#00B95C"></path></g><g filter="url(#lobe-icons-antigravity-6-_R_0_)"><path d="M9.932 27.617c1.04 4.482 5.384 7.303 9.7 6.3 4.316-1.002 6.971-5.448 5.93-9.93-1.04-4.483-5.384-7.304-9.7-6.301-4.316 1.002-6.971 5.448-5.93 9.93z" fill="#3186FF"></path></g><g filter="url(#lobe-icons-antigravity-7-_R_0_)"><path d="M2.572-8.185C.392-3.329 2.778 2.472 7.9 4.771c5.122 2.3 11.042.227 13.222-4.63 2.18-4.855-.205-10.656-5.327-12.955-5.122-2.3-11.042-.227-13.222 4.63z" fill="#FBBC04"></path></g><g filter="url(#lobe-icons-antigravity-8-_R_0_)"><path d="M-3.267 38.686c-5.277-2.072 3.742-19.117 5.984-24.83 2.243-5.712 8.34-8.664 13.616-6.592 5.278 2.071 11.533 13.482 9.29 19.195-2.242 5.713-23.613 14.298-28.89 12.227z" fill="#3186FF"></path></g><g filter="url(#lobe-icons-antigravity-9-_R_0_)"><path d="M28.71 17.471c-1.413 1.649-5.1.808-8.236-1.878-3.135-2.687-4.531-6.201-3.118-7.85 1.412-1.649 5.1-.808 8.235 1.878s4.532 6.2 3.119 7.85z" fill="#749BFF"></path></g><g filter="url(#lobe-icons-antigravity-10-_R_0_)"><path d="M18.163 9.077c5.81 3.93 12.502 4.19 14.946.577 2.443-3.612-.287-9.727-6.098-13.658-5.81-3.931-12.502-4.19-14.946-.577-2.443 3.612.287 9.727 6.098 13.658z" fill="#FC413D"></path></g><g filter="url(#lobe-icons-antigravity-11-_R_0_)"><path d="M-.915 2.684c-1.44 3.473-.97 6.967 1.05 7.804 2.02.837 4.824-1.3 6.264-4.772 1.44-3.473.97-6.967-1.05-7.804-2.02-.837-4.824 1.3-6.264 4.772z" fill="#FFEE48"></path></g></g><defs><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="17.587" id="lobe-icons-antigravity-1-_R_0_" width="19.838" x="-3.288" y="-11.917"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="1.117"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="38.565" id="lobe-icons-antigravity-2-_R_0_" width="38.9" x="4.251" y="-13.493"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="5.4"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="36.517" id="lobe-icons-antigravity-3-_R_0_" width="40.955" x="-21.889" y="-10.592"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="4.591"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="36.517" id="lobe-icons-antigravity-4-_R_0_" width="40.955" x="-21.889" y="-10.592"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="4.591"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="36.595" id="lobe-icons-antigravity-5-_R_0_" width="36.632" x="-19.099" y="-10.278"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="4.591"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="34.087" id="lobe-icons-antigravity-6-_R_0_" width="33.533" x=".981" y="8.758"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="4.363"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="35.276" id="lobe-icons-antigravity-7-_R_0_" width="35.978" x="-6.143" y="-21.659"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="3.954"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="46.523" id="lobe-icons-antigravity-8-_R_0_" width="45.114" x="-11.96" y="-.46"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="3.531"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="24.054" id="lobe-icons-antigravity-9-_R_0_" width="25.094" x="10.485" y=".58"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="3.159"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="30.007" id="lobe-icons-antigravity-10-_R_0_" width="33.508" x="5.833" y="-12.467"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="2.669"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="26.151" id="lobe-icons-antigravity-11-_R_0_" width="22.194" x="-8.355" y="-8.876"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="3.303"></feGaussianBlur></filter></defs></svg></symbol>
+    <symbol id="av-me" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#e3e6ec"/><circle cx="20" cy="16" r="6" fill="#6b7280"/><path d="M9 33c2-6 7-9 11-9s9 3 11 9" fill="#6b7280"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <div class="switch" role="group" aria-label="漫畫風格">
+    <button type="button" id="sA" aria-pressed="true">普普漫畫</button>
+    <button type="button" id="sC" aria-pressed="false">群組聊天</button>
+  </div>
+  <div class="stage" id="stage" aria-live="polite"></div>
+  <nav class="ctrl" aria-label="簡報控制">
+    <button type="button" id="prev" aria-label="上一頁">‹</button>
+    <div class="prog"><div class="bars" id="bars"></div><div class="n" id="num">1 / 11</div></div>
+    <button type="button" id="next" aria-label="下一頁">›</button>
+    <button type="button" id="more">說明</button>
+    <button type="button" id="auto" aria-pressed="false">自動翻頁</button>
+  </nav>
+</div>
+<section class="sheet" id="sheet" hidden aria-label="本頁說明"><button type="button" class="x" id="sheetX">關閉</button><h2 id="sheetT"></h2><div id="sheetB"></div></section>
+
+<script>
+(function(){
+const P={me:{n:'Roy',id:'av-me'},grok:{n:'Grok',id:'av-grok'},claude:{n:'Claude',id:'av-claude'},codex:{n:'Codex',id:'av-codex'},agy:{n:'Antigravity',id:'av-agy'}};
+const S='sys',K='card';
+const pages=[
+ {t:'我的 AI 團隊',b:[[S,'這是 Roy 的 AI 團隊群組'],[K,'cover'],['claude','我是 Claude，負責動手做'],['grok','我是 Grok，Roy 在外面都找我'],['codex','Codex，專門挑毛病'],['agy','Antigravity，負責查證'],['me','四個人，各做各擅長的事']]},
+ {t:'一句話記住',b:[['me','用一句話介紹你們？'],['claude','我動手做'],['grok','我接需求、寫文案'],['codex','我們挑毛病'],['agy','順便當備援'],[K,'roles'],[S,'Claude 動手做，Grok 接需求']]},
+ {t:'團隊成員',b:[['claude','寫程式、做系統、做圖影片音樂，文案也是我定稿'],['grok','Roy 在外面用手機找我，我寫文案、回訊息、早上給摘要'],['codex','我挑文案開頭、做商品圖，也幫 Claude 檢查程式'],['agy','我上網查證附來源，生圖也能當備援'],[S,'Codex 和 Antigravity 由 Claude 自動找來']]},
+ {t:'Grok 是外場，Claude 是內場',b:[[S,'Roy 在外面，身上只有手機'],['me','把剛剛那篇做成一張圖'],['grok','收到，開派工單給家裡的 Claude'],['claude','接單，用家裡電腦開工'],['claude','做好了',{img:1,pow:'DONE!'}],['grok','Roy，做好囉！Discord 也通知你了',{notif:'做好囉！成品附在 Discord'}],[K,'route'],[S,'Grok 在外場接單，Claude 在內場做']]},
+ {t:'廚房的三條紅線',b:[['me','順便把舊資料刪一刪'],['grok','刪了收不回來，Claude 先準備好，等你確認'],['me','幫我登入公司後台查一下'],['grok','這個不行。登入後台、讀密碼、傳客戶資料，一律不做',{pow:'NOPE!'}],['claude','還有，家裡電腦關機我就接不到單喔'],[K,'shield'],[S,'收不回的事等確認，三件事一律不做']]},
+ {t:'大家讀同一本筆記',b:[['me','你們的記憶是共用的嗎？'],['claude','各家記憶不相通，所以大家讀同一本筆記'],['grok','我只能讀，有新發現先丟收件匣'],['claude','我再整理進去。只讓一個人改，才不會亂'],['grok','你在外面跟我說的事，回家 Claude 也知道'],[K,'memory'],[S,'共用筆記＋7 天對話紀錄＋派工單']]},
+ {t:'審完就走，不留記憶',b:[['claude','資料在這，幫我審一下'],['codex','開頭太弱，建議改這句'],['agy','日期查過了，附上來源'],['codex','審完我就忘了'],['agy','資料也不會留在我這'],[K,'forget'],[S,'客戶和財務資料不送 Antigravity']]},
+ {t:'沒有一家全能',b:[['claude','我寫程式最強，但電腦關機我就停'],['grok','我手機隨時在，但規則放雲端，久了會跑掉'],['codex','圖裡的文字很準，但我不會自己上網查'],['agy','查證又快，但額度 Google 沒公布'],[K,'board'],[S,'各有長短，所以要分工']]},
+ {t:'發一篇社群貼文',b:[['me','幫我把這篇做成圖！'],['grok','收到！我叫家裡的 Claude 做'],['claude','做好初稿了，先給兩位挑錯'],['codex','開頭可以再狠一點'],['agy','日期查過，沒錯'],['claude','定稿了，成品在這',{img:1,pow:'DONE!'}],['grok','Roy，做好囉！成品附上，要發嗎？',{notif:'做好囉！成品附上，要發嗎？'}],['me','確認，發！',{pow:'SEND!'}],[K,'post'],[S,'Roy 全程只做兩件事：開口交代、按確認']]},
+ {t:'怎麼用①：在電腦前找 Claude',b:[['me','把這份 Excel 依業務分組，每人一個分頁'],['claude','好，幾分鐘後給你整理好的檔案'],['me','每週一早上自動整理上週業績，推到 Discord'],['claude','程式寫好、時間排好，之後每週自動跑'],['me','做一支 30 秒短影音，上字幕、配音樂'],['claude','成品影片在這',{img:1}],[S,'講白話就好：要什麼成品、給誰看']]},
+ {t:'怎麼用②：在外面找 Grok',b:[['me','明天下午三點跟客戶開會，排進行事曆'],['grok','排好了，前一小時提醒你'],['me','寫三版活動貼文，口氣輕鬆一點'],['grok','三版給你挑'],['grok','早安！今天 3 封帳單、2 個會議。有一題：A 還是 B？'],['me','A'],['grok','收到，照 A 辦，這題結案'],[S,'只有手機也能交代事情']]},
+ {t:'怎麼用③：Codex 和 Antigravity',b:[['claude','這篇文案幫我看一下'],['codex','開頭不夠抓人，建議改成問句'],['claude','做一張圖，上面寫「限時優惠」'],['codex','圖做好了，中文字正確'],['claude','文案寫「2024 年新規定」，對嗎？'],['agy','那是 2023 年的規定，附上來源'],[S,'這兩位由 Claude 自動找，Roy 不用直接操作']]},
+ {t:'你也可以這樣開始',b:[['me','想自己試試看？照這四步'],['me','第一步：先挑一個 AI，從每天重複的小事開始'],['me','第二步：交代時說清楚「做什麼、給誰看、要什麼格式」'],['me','第三步：刪資料、付款、發信這類事，最後自己按確認'],['me','第四步：客戶和財務資料，不要貼進公開的 AI'],['claude','卡住了就直接問，我們會一步一步帶你'],[K,'start'],[S,'從小事開始，用順了再加']]},
+ {t:'四條規則',b:[['claude','規則一：一件事只交給一個 AI 動手'],['codex','規則二：重要的稿子三方審'],['grok','規則三：收不回的事，等 Roy 確認'],['agy','規則四：客戶資料只放本機'],[K,'rules'],['me','照這四條走，就不會亂']]},
+ {t:'另一家當備援',b:[['claude','Codex，這張圖交給你'],['codex','抱歉……額度用完了',{dim:1}],['agy','我來接手！',{pow:'BACKUP!'}],[K,'failover'],['claude','收到，改走 Antigravity'],['me','一家掛掉，工作照樣跑完'],[S,'誰擅長給誰做，另一家當備援']]},
+ {t:'考考你',b:[['grok','最後考考大家，點頭像作答'],[K,'quiz']]}
+];
+const avs=(w,x,y,s)=>`<use href="#${P[w].id}" x="${x}" y="${y}" width="${s}" height="${s}"/>`;
+const ICON={
+ phone:'<svg class="ic" viewBox="0 0 34 34"><rect x="10" y="3" width="14" height="28" rx="3" fill="#111"/><rect x="12" y="6" width="10" height="20" fill="#cfd8e6"/></svg>',
+ doc:'<svg class="ic" viewBox="0 0 34 34"><path d="M8 3h13l6 6v22H8z" fill="#fff" stroke="#111" stroke-width="2"/><path d="M12 14h11M12 19h11M12 24h7" stroke="#9ca3af" stroke-width="2"/></svg>',
+ house:'<svg class="ic" viewBox="0 0 34 34"><path d="M4 16 17 5l13 11" fill="none" stroke="#111" stroke-width="2.5"/><rect x="8" y="15" width="18" height="15" fill="#2a3242"/><rect x="14" y="19" width="6" height="5" fill="#d97757"/></svg>',
+ bell:'<svg class="ic" viewBox="0 0 34 34"><path d="M9 24V15a8 8 0 0 1 16 0v9l3 3H6z" fill="#5865f2"/><circle cx="17" cy="30" r="3" fill="#5865f2"/></svg>'
+};
+const CARDS={
+ cover:()=>`<div class="ct">TEAM（團隊）</div><div class="cov">${av('claude')}${av('grok')}${av('codex')}${av('agy')}</div><div class="cov-t">4 個 AI，1 個團隊</div>`,
+ roles:()=>`<div class="ct">一張圖記住</div><div class="g2"><div>${av('claude')}動手做</div><div>${av('grok')}接需求</div><div>${av('codex')}挑毛病</div><div>${av('agy')}查證備援</div></div>`,
+ route:()=>`<div class="ct">一張工作單怎麼跑</div><div class="route"><div class="st">${ICON.phone}手機・Grok</div><div class="st">${ICON.doc}派工單</div><div class="st">${ICON.house}家裡電腦・Claude</div><div class="st">${ICON.bell}Discord＋Grok</div></div><div class="track"><i></i></div>`,
+ shield:()=>`<div class="ct">門禁</div><div class="rl"><div class="no"><span class="mk">✕</span>登入公司後台</div><div class="no"><span class="mk">✕</span>讀出密碼、金鑰</div><div class="no"><span class="mk">✕</span>把客戶資料傳出去</div><div class="wait"><span class="mk">‖</span>刪資料・付款・發信 → 等 Roy 確認</div><div class="off"><span class="mk">○</span>家裡電腦關機 → 接不到單</div></div>`,
+ memory:()=>`<div class="ct">記憶怎麼互通</div><svg viewBox="0 0 300 150" width="100%" role="img" aria-label="Claude 讀寫共用筆記，Grok 只讀並寫入收件匣，Claude 再整理進筆記">
+   <rect x="110" y="40" width="80" height="56" rx="6" fill="#f6f1e4" stroke="#111" stroke-width="2"/><text x="150" y="66" text-anchor="middle" font-size="13" font-weight="700">共用筆記</text><text x="150" y="84" text-anchor="middle" font-size="10" fill="#6b7280">只有 Claude 改</text>
+   <rect x="14" y="8" width="64" height="34" rx="6" fill="#fff" stroke="#9ca3af" stroke-width="2" stroke-dasharray="4 3"/><text x="46" y="30" text-anchor="middle" font-size="12" font-weight="700">收件匣</text>
+   ${avs('grok',28,98,40)}${avs('claude',236,52,44)}
+   <path class="dash" d="M234 66 C214 58 206 58 192 60" stroke="#d97757" stroke-width="2.5" fill="none"/><path class="dash" d="M192 80 C206 84 214 84 234 82" stroke="#d97757" stroke-width="2.5" fill="none"/>
+   <path class="dash" d="M110 86 C92 98 82 104 70 110" stroke="#6b7280" stroke-width="2.5" fill="none"/><path class="dash" d="M46 98 V44" stroke="#6b7280" stroke-width="2.5" fill="none"/>
+   <path class="dash" d="M78 24 C120 10 220 10 254 50" stroke="#d97757" stroke-width="2" fill="none"/>
+   <text x="198" y="48" font-size="10" fill="#c2622d" font-weight="700">讀＋改</text><text x="74" y="96" font-size="10" fill="#4b5563" font-weight="700">只讀</text><text x="150" y="14" font-size="10" fill="#c2622d" font-weight="700">Claude 整理進去</text></svg>`,
+ forget:()=>`<div class="ct">外包審稿人</div><div class="fg"><div class="doc" aria-hidden="true"></div><span class="arr">→</span><div style="display:flex;gap:6px">${av('codex')}${av('agy')}</div><span class="arr">→</span><div class="lbl">審完<br>清空</div></div>`,
+ board:()=>`<div class="ct">優缺點</div><div class="br">${[['claude','寫程式最強','關機就停'],['grok','手機隨時在','規則會跑掉'],['codex','圖中文字準','不會上網查'],['agy','會查證、快','額度不透明']].map(([w,p,n])=>`${av(w)}<div class="tags"><span class="pt">＋${p}</span><span class="ng">－${n}</span></div>`).join('')}</div>`,
+ post:()=>`<div class="post"><div class="ph">${av('me')}<span>Roy<small>剛剛・公開</small></span></div><div class="pimg">下週活動開跑！</div><div class="pl"></div><div class="pl s"></div><div class="ok">已發布</div></div>`,
+ rules:()=>`<div class="ct">四條規則</div><div class="rg"><div class="rk"><b>1</b>一件事只交給一個 AI</div><div class="rk"><b>2</b>重要稿子三方審</div><div class="rk"><b>3</b>收不回的事等 Roy 確認</div><div class="rk"><b>4</b>客戶資料只放本機</div></div>`,
+ failover:()=>`<div class="ct">備援切換</div><svg viewBox="0 0 300 130" width="100%" role="img" aria-label="Claude 原本交給 Codex，Codex 額度用完後改由 Antigravity 接手">
+   ${avs('claude',14,42,46)}<g opacity=".35">${avs('codex',236,8,40)}</g>${avs('agy',236,82,40)}
+   <path d="M62 58 C140 30 180 26 232 28" stroke="#9ca3af" stroke-width="2.5" fill="none" stroke-dasharray="3 5"/><text x="150" y="26" font-size="16" font-weight="900" fill="#dc2626">✕</text><text x="166" y="24" font-size="10" fill="#6b7280">額度用完</text>
+   <path class="dash" d="M62 72 C140 100 180 102 232 102" stroke="#7aa0f0" stroke-width="3" fill="none"/><text x="140" y="118" font-size="11" fill="#2f5bd3" font-weight="700">自動改走這條</text></svg>`,
+ start:()=>`<div class="ct">四步開始</div><div class="rg"><div class="rk"><b>1</b>從每天重複的小事開始</div><div class="rk"><b>2</b>說清楚：做什麼・給誰・什麼格式</div><div class="rk"><b>3</b>收不回的事自己按確認</div><div class="rk"><b>4</b>客戶資料不貼公開 AI</div></div>`,
+ quiz:()=>`<div class="qz"><div class="ct">考考你 <span class="score"></span></div><div class="q"></div><div class="opts">${['grok','claude','codex','agy'].map(w=>`<button type="button" class="opt" data-w="${w}">${av(w)}${P[w].n}</button>`).join('')}</div><div class="fb" aria-live="polite"></div></div>`
+};
+const QUIZ=[['Roy 在外面只有手機，要找誰？','grok','對！Grok 是手機窗口'],['寫程式、做圖做影片，交給誰？','claude','對！Claude 動手做'],['文案裡的日期對不對，誰去查？','agy','對！Antigravity 上網查證'],['圖裡要放正確中文字，交給誰？','codex','對！Codex 圖中文字很準']];
+let qi=0,qs=0,qLock=false;
+function quizShow(){const c=stage.querySelector('.qz');if(!c)return;
+  if(qi>=QUIZ.length){c.querySelector('.q').textContent=`答對 ${qs} / ${QUIZ.length} 題！`;c.querySelector('.opts').hidden=true;c.querySelector('.fb').textContent=qs===QUIZ.length?'全對，你已經懂這個團隊了':'按「‹」回去複習，再來一次';return}
+  c.querySelector('.q').textContent=QUIZ[qi][0];c.querySelector('.score').textContent=`第 ${qi+1} / ${QUIZ.length} 題`;c.querySelector('.fb').textContent='';
+  c.querySelectorAll('.opt').forEach(b=>b.className='opt');qLock=false}
+function quizAnswer(btn){if(qLock)return;const [,ans,msg]=QUIZ[qi];
+  if(btn.dataset.w===ans){btn.classList.add('ok');qLock=true;stage.querySelector('.qz .fb').textContent=msg;if(!btn.dataset.miss)qs++;setTimeout(()=>{qi++;quizShow()},1300)}
+  else{btn.classList.add('bad');stage.querySelector('.qz .fb').textContent='再想想';stage.querySelectorAll('.qz .opt').forEach(b=>b.dataset.miss=1)}}
+const N=pages.length;
+// per-page detail, same depth as the text version
+const MORE={
+ '我的 AI 團隊':'<p>我把四個 AI 當成一個小團隊。每個成員只做自己擅長的事，另一家當備援；其中一家出狀況，工作還能繼續。</p>',
+ '一句話記住':'<p><b>Claude</b> 負責動手做，<b>Grok</b> 負責在外面接需求和寫文案，<b>Codex</b> 和 <b>Antigravity</b> 負責挑毛病和當備援。</p>',
+ '團隊成員':'<dl><dt>Claude｜主工程師</dt><dd>寫程式、做系統、做自動化工具；做圖、影片、音樂；處理電腦裡的報表與 Excel；文案最後定稿。在電腦前直接跟它講。</dd><dt>Grok｜外出窗口</dt><dd>人在外面用手機跟它講，它轉派給家裡電腦的 Claude；寫文案、回訊息、詢價；每天早上整理信件和行程。</dd><dt>Codex｜審稿＋生圖</dt><dd>挑文案開頭夠不夠抓人；商品照、圖裡要有正確中文字；幫 Claude 檢查程式。</dd><dt>Antigravity｜查證＋備援</dt><dd>上網查證並附來源；生圖備援，速度較快。客戶和財務資料一律不送給它。</dd></dl><p class="n">Codex 和 Antigravity 由 Claude 自動叫，Roy 不用直接操作。</p>',
+ 'Grok 是外場，Claude 是內場':'<p>想像一間餐廳：Grok 是外場服務生，Claude 是內場主廚，廚房就是家裡那台電腦。</p><dl><dt>點餐</dt><dd>手機跟 Grok 講白話，例如「把剛剛那篇做成一張圖」。</dd><dt>送進廚房</dt><dd>Grok 開一張派工單，家裡電腦上的 Claude 用電腦裡的工具和資料做出成品。</dd><dt>叫號取餐</dt><dd>做好 Discord（聊天軟體）跳通知、成品直接附上；Grok 也會在聊天裡回報。</dd></dl><p class="n">為什麼不直接在手機用 Claude？資料、工具、自動化程式都在家裡電腦，手機版碰不到。</p>',
+ '廚房的三條紅線':'<ul><li><b>廚房要開著</b>：家裡電腦關機，就派不了工。</li><li><b>收不回的事要確認</b>：刪資料、付款、對外發信，Claude 只做到準備好，Roy 回「確認」才執行。</li><li><b>一律不做</b>：登入公司後台、讀出密碼、把客戶資料傳出去。</li></ul>',
+ '大家讀同一本筆記':'<p>各家 AI 的記憶不相通，所以讓它們讀同一份放在電腦裡的筆記。重點是<b>只讓一個人負責改</b>，筆記才不會越寫越亂。</p><dl><dt>共用筆記本</dt><dd>偏好、規則、各專案進度，寫成一份份筆記檔。Claude 開工自動讀、做完更新；Grok 只能讀，新發現寫進收件匣，由 Claude 整理進去。</dd><dt>共用對話紀錄</dt><dd>最近 7 天的重點對話記在同一個檔案。在外面跟 Grok 講過的事，回到電腦前 Claude 也看得到，不用重講。</dd><dt>派工單</dt><dd>Grok 派給 Claude 的每件工作都有一張單：要做什麼、做到哪、成品在哪。做完 Discord 通知、成品附上，Grok 也會回報。</dd></dl>',
+ '審完就走，不留記憶':'<p>Codex 和 Antigravity 不留記憶，像外包審稿人：每次由 Claude 把需要的資料一起交過去，審完就結束。</p><p>好處是不會帶著過時的印象，資料也不會留在別人那邊。客戶和財務資料不送 Antigravity。</p>',
+ '沒有一家全能':'<dl><dt>Claude</dt><dd>＋ 寫程式、做系統最強；能直接操作電腦裡的檔案和工具<br>－ 電腦關機就用不了本機功能；用量額度有限</dd><dt>Grok</dt><dd>＋ 手機隨時能用；文案口語有人味；能 24 小時跑排程<br>－ 規則放雲端，用久了容易跑掉</dd><dt>Codex</dt><dd>＋ 圖中文字、商品照很準；能出大尺寸圖；審程式很細<br>－ 不會主動上網查證；出圖較慢</dd><dt>Antigravity</dt><dd>＋ 會上網查證附來源；出圖快<br>－ 額度 Google 沒公布，用完可能鎖好幾天；不碰客戶資料</dd></dl>',
+ '發一篇社群貼文':'<ol><li>在外面跟 Grok 說：「下週活動要發一篇貼文」</li><li>Grok 寫好文案初稿</li><li>Claude 接手，同時交給 Codex 看開頭、Antigravity 查數字日期</li><li>Claude 依意見定稿，做好配圖</li><li>Discord＋Grok 通知「做好了」，附上文案和圖</li><li>Roy 看過沒問題，按確認才發出去</li></ol>',
+ '怎麼用①：在電腦前找 Claude':'<p class="n">直接打字交代，例如：</p><ul><li>「把這份 Excel 依業務分組，每人一個分頁」→ 整理好的檔案</li><li>「每週一早上自動整理上週業績，推到 Discord」→ 程式寫好、排好時間，之後每週自動跑</li><li>「做一支 30 秒短影音，上字幕、配音樂」→ 成品影片</li><li>「幫我做一個客戶追蹤小工具」→ 瀏覽器打開就能用的網頁工具</li></ul>',
+ '怎麼用②：在外面找 Grok':'<ul><li>「明天下午三點跟客戶開會，排進行事曆」→ 直接排好</li><li>「寫三版活動貼文，口氣輕鬆一點」→ 當場給文案</li><li>「叫 Claude 把剛剛那篇做成一張圖」→ 轉派給家裡電腦，做好 Discord 通知，圖附在訊息裡</li><li>早上收到「今天 3 封帳單、2 個會議；有一題：A 還是 B？」→ 回「A」就結案</li></ul>',
+ '怎麼用③：Codex 和 Antigravity':'<ul><li>文案初稿交給 Codex →「開頭第一句不夠抓人，建議改成……」</li><li>「做一張商品宣傳圖，上面寫『限時優惠』」→ 圖裡的中文字正確</li><li>Claude 寫完程式 → Codex：「這裡沒處理空白資料，會出錯」</li><li>文案寫「2024 年新規定」→ Antigravity 上網查：「這是 2023 年的規定」並附來源</li><li>Codex 額度用完 → 生圖自動改由 Antigravity 接手</li></ul>',
+ '你也可以這樣開始':'<ol><li><b>從小事開始</b>：挑一個 AI，先交代每天重複的小事，例如整理表格、寫回覆草稿。</li><li><b>交代公式</b>：做什麼＋給誰看＋要什麼格式。例：「把這週客訴整理成三點，給主管看，用條列」。</li><li><b>收不回的事自己按</b>：刪資料、付款、對外發信，讓 AI 準備好，最後由你確認。</li><li><b>保護資料</b>：客戶和財務資料不要貼進公開的 AI 服務。</li></ol>',
+ '四條規則':'<ol><li><b>一件事只交給一個 AI 動手</b>：避免兩邊同時改同一份資料，互相覆蓋。</li><li><b>重要的稿子三方審</b>：Claude 初稿，Codex 挑開頭、Antigravity 查事實，Claude 定稿。</li><li><b>收不回的動作要確認</b>：刪資料、付款、對外發信，AI 只準備好，Roy 按確認才執行。</li><li><b>客戶資料只放本機</b>：不丟到公開網路，也不送給不該看的 AI。</li></ol>',
+ '另一家當備援':'<p>選用原則：不追求一家全包，誰擅長就給誰做，另一家當備援。一家額度用完或掛掉，工作照樣跑完。</p><p class="n">工具和額度會變動，以 2026 年 11 月的實際使用為準。</p>'
+};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hold=t=>Math.max(1.5,t.length/6+1)*1000;
+const av=w=>`<svg class="av" aria-hidden="true"><use href="#${P[w].id}"/></svg>`;
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const stage=document.getElementById('stage');
+let style='A',cur=0,beat=0,timer=null,auto=false,feed=null;
+
+// bars
+const barsEl=document.getElementById('bars');barsEl.innerHTML='<i></i>'.repeat(N);
+function trim(){while(feed.children.length>1&&feed.scrollHeight>feed.clientHeight+2)feed.firstElementChild.remove()}
+
+function renderShell(){
+  const pg=pages[cur];
+  if(style==='A'){stage.className='stage A';stage.innerHTML=`<div class="hd"><div class="ep">EPISODE ${cur+1}</div><h1>${esc(pg.t)}</h1></div><div class="feed"></div><div class="hint" id="hint">點畫面看下一句・按「說明」看完整文字</div>`;}
+  else{stage.className='stage C';stage.innerHTML=`<div class="top"><b>AI 團隊（5）</b><span>Roy・Grok・Claude・Codex・Antigravity</span></div><div class="pin"><em>置頂 ${cur+1}/${N}</em><b>${esc(pg.t)}</b></div><div class="log"></div><div class="hint" id="hint">點畫面看下一句・按「說明」看完整文字</div>`;}
+  feed=stage.querySelector(style==='A'?'.feed':'.log');
+  setTimeout(()=>{const h=document.getElementById('hint');if(h)h.style.opacity=0},2600);
+}
+function beatEl(b){
+  const [w,t,o={}]=b;
+  if(w===S){const d=document.createElement('div');d.className=style==='A'?'cap':'sys';d.textContent=t;return d}
+  if(w===K){const d=document.createElement('div');d.className='card';d.innerHTML=CARDS[t]();return d}
+  const me=w==='me';
+  const d=document.createElement('div');
+  if(style==='A'){d.className='panel'+(me?' r':'')+(o.dim?' dim':'');
+    d.innerHTML=`<div class="who">${av(w)}<small>${P[w].n}</small></div><div class="bub">${esc(t)}${o.img?'<span class="shot"></span>':''}</div>${o.pow?`<div class="pow">${o.pow}</div>`:''}`}
+  else{d.className='msg'+(me?' me':'')+(o.dim?' dim':'');
+    d.innerHTML=`${av(w)}<div><div class="nm">${P[w].n}</div><div class="t">${esc(t)}${o.img?'<div class="shot">成品圖</div>':''}</div></div>`}
+  return d;
+}
+function clearT(){clearTimeout(timer);timer=null}
+function showBeat(instant){
+  clearT();
+  const pg=pages[cur];
+  if(beat>=pg.b.length){ if(auto)timer=setTimeout(()=>go(cur+1<N?cur+1:0),2200); return }
+  const b=pg.b[beat],[w,t,o={}]=b;
+  const place=()=>{
+    feed.querySelector('.typing')?.remove();
+    feed.appendChild(beatEl(b));trim();
+    stage.querySelector('.notif')?.remove();
+    if(style==='C'&&o.notif){const n=document.createElement('div');n.className='notif';n.innerHTML=`${av('grok')}<div><b>Grok・AI 團隊</b>${esc(o.notif)}</div>`;stage.appendChild(n)}
+    beat++;
+    if(w===K&&t==='quiz'){qi=0;qs=0;quizShow();return}
+    const ms=w===K?4800:hold(t)+(o.img?800:0);
+    timer=setTimeout(()=>{stage.querySelector('.notif')?.remove();showBeat()},ms);
+  };
+  if(style==='C'&&w!==S&&w!==K&&w!=='me'&&!instant&&!reduce){
+    const ty=document.createElement('div');ty.className='msg typing';ty.innerHTML=`${av(w)}<div><div class="nm">${P[w].n}</div><div class="t"><i></i><i></i><i></i></div></div>`;
+    feed.appendChild(ty);trim();timer=setTimeout(place,750);
+  }else place();
+}
+function go(i){
+  cur=Math.max(0,Math.min(N-1,i));beat=0;clearT();renderShell();
+  syncSheet();document.getElementById('more').hidden=!MORE[pages[cur].t];
+  [...barsEl.children].forEach((b,k)=>b.classList.toggle('on',k<=cur));
+  document.getElementById('num').textContent=`${cur+1} / ${N}`;
+  timer=setTimeout(()=>showBeat(),450);
+}
+function tap(){
+  const pg=pages[cur];
+  if(beat<pg.b.length){showBeat(true)}else if(cur<N-1)go(cur+1);
+}
+function setStyle(s){
+  style=s;document.getElementById('sA').setAttribute('aria-pressed',String(s==='A'));document.getElementById('sC').setAttribute('aria-pressed',String(s==='C'));
+  const want=s==='A'?'#pop':'#chat';if(location.hash!==want)history.replaceState(null,'',want);
+  go(cur);
+}
+const isWide=()=>innerWidth>=1000&&innerWidth>=innerHeight;
+function syncSheet(){const t=pages[cur].t,sh=document.getElementById('sheet');if(isWide()&&MORE[t]){document.getElementById('sheetT').textContent=t;document.getElementById('sheetB').innerHTML=MORE[t];sh.hidden=false}else sh.hidden=true}
+addEventListener('resize',()=>syncSheet());
+document.getElementById('more').onclick=()=>{const t=pages[cur].t;document.getElementById('sheetT').textContent=t;document.getElementById('sheetB').innerHTML=MORE[t]||'';document.getElementById('sheet').hidden=false;if(auto){auto=false;document.getElementById('auto').setAttribute('aria-pressed','false')}clearT()};
+document.getElementById('sheetX').onclick=()=>{document.getElementById('sheet').hidden=true;timer=setTimeout(()=>showBeat(),600)};
+stage.addEventListener('click',e=>{const o=e.target.closest('.qz .opt');if(o){quizAnswer(o);return}if(e.target.closest('.qz'))return;tap()});
+document.getElementById('next').onclick=()=>go(cur+1);
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('auto').onclick=e=>{auto=!auto;e.currentTarget.setAttribute('aria-pressed',String(auto));if(auto&&beat>=pages[cur].b.length)showBeat()};
+document.getElementById('sA').onclick=e=>{e.stopPropagation();setStyle('A')};
+document.getElementById('sC').onclick=e=>{e.stopPropagation();setStyle('C')};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();tap()}else if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
+let tx=null;stage.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+stage.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>60){e.preventDefault();dx<0?go(cur+1):go(cur-1)}tx=null});
+addEventListener('hashchange',()=>{const s=location.hash==='#chat'?'C':'A';if(s!==style)setStyle(s)});
+setStyle(location.hash==='#chat'?'C':'A');
+})();
+</script>
+
+</body>
+</html>

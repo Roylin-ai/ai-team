@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<title>我的 AI 團隊分工</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: single reading column, team roster as a 2x2 grid, flows drawn as horizontal lanes */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --fg:#1b2230; --muted:#5b6474; --line:#dde1e8;
+  --claude:#c2622d; --grok:#2f3a4f; --codex:#0f8a6a; --agy:#3366d6; --warn:#b4471f;
+  --tint-claude:#fbefe7; --tint-grok:#eceef3; --tint-codex:#e5f4ef; --tint-agy:#e8eefb;
+  --display:"Space Grotesk","Noto Sans TC",system-ui,sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12151b; --surface:#1a1e26; --fg:#e7eaf0; --muted:#9aa3b2; --line:#2c323d;
+  --claude:#e88a55; --grok:#a9b4c9; --codex:#3fc19c; --agy:#7aa0f0; --warn:#f08a62;
+  --tint-claude:#2a1f19; --tint-grok:#20242d; --tint-codex:#15261f; --tint-agy:#18213a;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151b; --surface:#1a1e26; --fg:#e7eaf0; --muted:#9aa3b2; --line:#2c323d;
+  --claude:#e88a55; --grok:#a9b4c9; --codex:#3fc19c; --agy:#7aa0f0; --warn:#f08a62;
+  --tint-claude:#2a1f19; --tint-grok:#20242d; --tint-codex:#15261f; --tint-agy:#18213a;
+  color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.75}
+.wrap{max-width:860px;margin:0 auto;padding-block:48px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.3}
+h1{font-size:clamp(28px,5vw,40px);font-weight:900}
+h2{font-size:24px;font-weight:700;margin-bottom:16px}
+h3{font-size:18px;font-weight:700}
+p{margin:0}
+.lede{color:var(--muted);font-size:17px;max-width:62ch;margin-top:12px}
+.eyebrow{font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:500;margin-bottom:8px}
+.summary{margin-top:24px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;font-size:17px}
+.summary b{font-weight:700}
+.c-claude{color:var(--claude)} .c-grok{color:var(--grok)} .c-codex{color:var(--codex)} .c-agy{color:var(--agy)}
+
+/* roster */
+.roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:640px){.roster{grid-template-columns:1fr}}
+.member{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.mhead{display:flex;align-items:center;gap:12px}
+.badge{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:18px;flex:none}
+.b-claude{background:var(--tint-claude);color:var(--claude)}
+.b-grok{background:var(--tint-grok);color:var(--grok)}
+.b-codex{background:var(--tint-codex);color:var(--codex)}
+.b-agy{background:var(--tint-agy);color:var(--agy)}
+.role{font-size:13px;color:var(--muted)}
+.member ul{margin:0;padding-left:1.1em}
+.member li{margin:2px 0}
+.when{font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.caution{color:var(--warn);font-weight:500}
+
+/* memory */
+.memgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:720px){.memgrid{grid-template-columns:1fr}}
+.mem{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.mem p{font-size:15px;color:var(--muted)}
+.diagram{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.diagram svg{display:block;min-width:620px;width:100%;height:auto}
+.note{font-size:15px;color:var(--muted);margin-top:16px}
+
+/* table */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:14px 16px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+thead th{font-size:13px;letter-spacing:.06em;color:var(--muted);font-weight:500;background:var(--bg)}
+td:first-child{font-family:var(--display);font-weight:700;white-space:nowrap}
+td ul{margin:0;padding-left:1.1em}
+
+/* examples */
+.ex{display:flex;flex-direction:column;gap:12px}
+.exrow{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+@media (max-width:560px){.exrow{grid-template-columns:1fr;gap:6px}}
+.exwho{font-family:var(--display);font-weight:700}
+.exrow ul{margin:0;padding-left:1.1em}
+.say{font-weight:500}
+.arrow{color:var(--muted)}
+
+/* flow */
+.flow{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0;border-left:2px solid var(--line);margin-left:14px}
+.flow li{position:relative;padding:0 0 18px 28px}
+.flow li::before{content:attr(data-n);position:absolute;left:-15px;top:2px;width:28px;height:28px;border-radius:50%;background:var(--surface);border:2px solid var(--line);display:grid;place-items:center;font-family:var(--display);font-size:13px;font-weight:700;color:var(--muted)}
+.flow .who{font-size:13px;font-weight:700;margin-right:6px}
+.flow li:last-child{padding-bottom:0}
+.takeaway{margin-top:20px;font-size:17px;font-weight:500}
+
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:640px){.rules{grid-template-columns:1fr}}
+.rule{border-top:3px solid var(--fg);padding-top:12px;display:flex;flex-direction:column;gap:6px}
+.rule p{color:var(--muted);font-size:15px}
+.analogy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.analogy{grid-template-columns:1fr}}
+.an{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.an .k{font-size:13px;color:var(--muted)}
+.an .v{font-family:var(--display);font-weight:700;font-size:17px}
+.an p{font-size:15px;color:var(--muted)}
+.limits{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.limits ul{margin:6px 0 0;padding-left:1.1em}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+</style>
+
+
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">AI TEAM（AI 團隊）· 2026 年 11 月版</div>
+  <h1>我的 AI 團隊分工</h1>
+  <p class="lede">我把四個 AI 當成一個小團隊來用。每個成員只做自己擅長的事，另一家當備援，這樣其中一家出狀況，工作還是能繼續。</p>
+  <p class="summary"><b class="c-claude">Claude</b> 負責動手做，<b class="c-grok">Grok</b> 負責在外面接需求和寫文案，<b class="c-codex">Codex</b> 和 <b class="c-agy">Antigravity</b> 負責挑毛病和當備援。</p>
+</header>
+
+<section>
+  <h2>團隊成員</h2>
+  <div class="roster">
+    <article class="member">
+      <div class="mhead"><div class="badge b-claude">C</div><div><h3>Claude</h3><div class="role">主工程師／製作人 · Anthropic</div></div></div>
+      <ul>
+        <li>寫程式、做系統、做自動化工具</li>
+        <li>做圖、做影片、做音樂（搭配 Suno（AI 作曲））</li>
+        <li>處理電腦裡的大量資料：報表、客戶管理系統、Excel</li>
+        <li>文案最後定稿</li>
+      </ul>
+      <p class="when">什麼時候用：人在電腦前，直接跟它講。</p>
+    </article>
+    <article class="member">
+      <div class="mhead"><div class="badge b-grok">G</div><div><h3>Grok</h3><div class="role">外出窗口／秘書 · xAI</div></div></div>
+      <ul>
+        <li>人在外面時用手機跟它講，它把工作轉派給家裡電腦上的 Claude</li>
+        <li>寫文案、腳本、回訊息、詢價、經營社群</li>
+        <li>每天早上整理信件和行程摘要</li>
+        <li>每天問我一題待決定的事，回一個詞就結案</li>
+      </ul>
+      <p class="when">什麼時候用：外出、只有手機的時候。</p>
+    </article>
+    <article class="member">
+      <div class="mhead"><div class="badge b-codex">X</div><div><h3>Codex</h3><div class="role">審稿人＋生圖 · OpenAI（ChatGPT 那家）</div></div></div>
+      <ul>
+        <li>挑文案的開頭夠不夠抓人</li>
+        <li>生圖：商品照、圖裡要有正確中文字、照參考圖修改</li>
+        <li>Claude 寫好的程式，請它再檢查一遍</li>
+      </ul>
+      <p class="when">什麼時候用：由 Claude 自動叫它，我不用直接操作。</p>
+    </article>
+    <article class="member">
+      <div class="mhead"><div class="badge b-agy">A</div><div><h3>Antigravity</h3><div class="role">查證員＋生圖備援 · Google Gemini（Google 的 AI）</div></div></div>
+      <ul>
+        <li>查證事實：實際上網搜尋並附來源，抓錯年份、過時資料</li>
+        <li>生圖備援：品質跟 Codex 差不多，速度比較快</li>
+        <li class="caution">客戶和財務資料一律不送給它</li>
+      </ul>
+      <p class="when">什麼時候用：由 Claude 自動叫它，我不用直接操作。</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <h2>Grok 怎麼當手機窗口</h2>
+  <p style="margin-bottom:16px">想像一間餐廳：<b class="c-grok">Grok</b> 是外場服務生，<b class="c-claude">Claude</b> 是內場主廚，廚房就是我家裡那台電腦。客人（我）不用進廚房，跟服務生點餐就好。</p>
+  <div class="analogy">
+    <div class="an"><span class="k">點餐</span><span class="v c-grok">手機跟 Grok 講</span><p>「把剛剛那篇文案做成一張圖」，像傳 LINE 一樣講白話就好。</p></div>
+    <div class="an"><span class="k">送進廚房</span><span class="v c-claude">Claude 在家裡電腦做</span><p>Grok 開一張派工單交給 Claude，Claude 用電腦裡的工具和資料把成品做出來。</p></div>
+    <div class="an"><span class="k">叫號取餐</span><span class="v">Discord＋Grok 都會通知</span><p>做好 Discord 會跳通知、成品直接附上；Grok 也會在聊天裡回報，手機點開就能看。</p></div>
+  </div>
+  <div class="limits">
+    <b>為什麼不直接在手機上用 Claude？</b>
+    <ul>
+      <li>我的資料、工具、自動化程式都在家裡那台電腦，手機版碰不到</li>
+      <li>Grok 手機上隨時能叫、能聊，文案也寫得不錯；真正要動手做的再交給電腦上的 Claude</li>
+    </ul>
+    <b style="display:block;margin-top:12px">要注意的地方</b>
+    <ul>
+      <li>廚房要開著：家裡電腦關機，就派不了工</li>
+      <li>刪資料、付款、對外發信這類收不回來的事，Claude 只做到準備好，我在手機上回「確認」才執行</li>
+      <li>登入公司後台、讀密碼、傳客戶資料這幾件事，派工一律不做</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>記憶怎麼互通</h2>
+  <p style="margin-bottom:16px">各家 AI 本身的記憶是不相通的，所以我讓它們讀同一份放在我電腦裡的筆記。重點是<b>只讓一個人負責改</b>，筆記才不會越寫越亂、互相打架。</p>
+  <div class="diagram" role="img" aria-label="記憶互通示意圖：Claude 讀寫共用筆記本，Grok 只讀筆記本並寫入收件匣，Claude 再把收件匣整理進筆記本；Grok 透過派工單把工作交給 Claude；Codex 和 Antigravity 由 Claude 每次帶資料過去，不留記憶。">
+    <svg viewBox="0 0 680 250" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC, sans-serif">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>
+      </defs>
+      <!-- notebook -->
+      <rect x="250" y="20" width="180" height="70" rx="10" fill="var(--surface)" stroke="var(--fg)" stroke-width="1.5"/>
+      <text x="340" y="50" text-anchor="middle" font-size="15" font-weight="700" fill="var(--fg)">共用筆記本</text>
+      <text x="340" y="72" text-anchor="middle" font-size="12" fill="var(--muted)">偏好・規則・專案進度</text>
+      <!-- inbox -->
+      <rect x="40" y="20" width="150" height="70" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="115" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="var(--fg)">收件匣</text>
+      <text x="115" y="72" text-anchor="middle" font-size="12" fill="var(--muted)">Grok 的新發現</text>
+      <!-- claude -->
+      <rect x="250" y="160" width="180" height="64" rx="10" fill="var(--tint-claude)" stroke="var(--claude)" stroke-width="1.5"/>
+      <text x="340" y="198" text-anchor="middle" font-size="16" font-weight="700" fill="var(--claude)">Claude</text>
+      <!-- grok -->
+      <rect x="40" y="160" width="150" height="64" rx="10" fill="var(--tint-grok)" stroke="var(--grok)" stroke-width="1.5"/>
+      <text x="115" y="198" text-anchor="middle" font-size="16" font-weight="700" fill="var(--grok)">Grok</text>
+      <!-- outsiders -->
+      <rect x="510" y="140" width="140" height="40" rx="8" fill="var(--tint-codex)" stroke="var(--codex)" stroke-width="1.5"/>
+      <text x="580" y="165" text-anchor="middle" font-size="14" font-weight="700" fill="var(--codex)">Codex</text>
+      <rect x="510" y="196" width="140" height="40" rx="8" fill="var(--tint-agy)" stroke="var(--agy)" stroke-width="1.5"/>
+      <text x="580" y="221" text-anchor="middle" font-size="14" font-weight="700" fill="var(--agy)">Antigravity</text>
+      <!-- arrows -->
+      <line x1="330" y1="158" x2="330" y2="94" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ah)" marker-start="url(#ah)"/>
+      <text x="338" y="130" font-size="12" fill="var(--muted)">讀＋改</text>
+      <line x1="170" y1="158" x2="262" y2="94" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ah)"/>
+      <text x="196" y="118" font-size="12" fill="var(--muted)">只讀</text>
+      <line x1="95" y1="158" x2="95" y2="94" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ah)"/>
+      <text x="50" y="130" font-size="12" fill="var(--muted)">寫入</text>
+      <line x1="192" y1="55" x2="246" y2="55" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ah)"/>
+      <text x="196" y="45" font-size="11" fill="var(--muted)">Claude 整理</text>
+      <line x1="192" y1="200" x2="246" y2="200" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ah)"/>
+      <text x="196" y="242" font-size="12" fill="var(--muted)">派工單</text>
+      <line x1="432" y1="185" x2="506" y2="162" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ah)"/>
+      <line x1="432" y1="200" x2="506" y2="214" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ah)"/>
+      <text x="470" y="128" text-anchor="middle" font-size="12" fill="var(--muted)">每次帶資料過去</text>
+    </svg>
+  </div>
+  <div class="memgrid">
+    <div class="mem"><h3>共用筆記本</h3><p>我的偏好、規則、各專案進度，寫成一份份筆記檔。Claude 開工自動讀、做完更新；Grok 只能讀，有新發現寫進收件匣，由 Claude 整理進去。</p></div>
+    <div class="mem"><h3>共用對話紀錄</h3><p>最近 7 天的重點對話記在同一個檔案。我在外面跟 Grok 講過的事，回到電腦前 Claude 也看得到，不用重講。</p></div>
+    <div class="mem"><h3>派工單</h3><p>Grok 派給 Claude 的每件工作都有一張單：要做什麼、做到哪、成品在哪。做完在 Discord（聊天軟體）通知我、成品直接附上，Grok 也會在聊天裡回報。</p></div>
+  </div>
+  <p class="note">Codex 和 Antigravity 不留記憶，像外包審稿人：每次由 Claude 把需要的資料一起交過去，審完就結束。好處是不會帶著過時的印象，資料也不會留在別人那邊。</p>
+</section>
+
+<section>
+  <h2>各家優缺點</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>成員</th><th>優點</th><th>缺點</th></tr></thead>
+      <tbody>
+        <tr><td class="c-claude">Claude</td><td><ul><li>寫程式、做系統最強</li><li>能直接操作電腦裡的檔案和工具</li><li>會照規則做事</li></ul></td><td><ul><li>電腦關機就用不了本機功能</li><li>用量額度有限</li></ul></td></tr>
+        <tr><td class="c-grok">Grok</td><td><ul><li>手機上隨時能用</li><li>文案口語、比較有人味</li><li>能 24 小時跑排程</li></ul></td><td><ul><li>規則放在雲端，用久了容易忘或跑掉</li></ul></td></tr>
+        <tr><td class="c-codex">Codex</td><td><ul><li>圖片裡的文字、商品照很準</li><li>能出大尺寸直式、橫式圖</li><li>審程式很細</li></ul></td><td><ul><li>不會主動上網查證</li><li>出圖比較慢</li></ul></td></tr>
+        <tr><td class="c-agy">Antigravity</td><td><ul><li>會上網查證並附來源</li><li>出圖快</li></ul></td><td><ul><li>額度 Google 沒公布，用完可能鎖好幾天</li><li>圖片固定 1024 尺寸</li><li>不能碰客戶資料</li></ul></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Antigravity 的額度是實際使用觀察到的狀況，Google 官方沒有公布數字。</p>
+</section>
+
+<section>
+  <h2>使用範例</h2>
+  <div class="ex">
+    <div class="exrow"><div class="exwho c-claude">Claude</div><ul>
+      <li><span class="say">「把這份 Excel 依業務分組，每人一個分頁」</span><span class="arrow"> → </span>幾分鐘後給整理好的檔案</li>
+      <li><span class="say">「每週一早上自動整理上週業績，推到 Discord」</span><span class="arrow"> → </span>寫好程式、排好時間，之後每週自動跑</li>
+      <li><span class="say">「做一支 30 秒短影音，上字幕、配音樂」</span><span class="arrow"> → </span>直接輸出成品影片</li>
+      <li><span class="say">「幫我做一個客戶追蹤小工具」</span><span class="arrow"> → </span>做出瀏覽器打開就能用的網頁工具</li>
+    </ul></div>
+    <div class="exrow"><div class="exwho c-grok">Grok</div><ul>
+      <li><span class="say">「明天下午三點跟客戶開會，排進行事曆」</span><span class="arrow"> → </span>直接排好</li>
+      <li><span class="say">「寫三版活動貼文，口氣輕鬆一點」</span><span class="arrow"> → </span>當場給文案</li>
+      <li><span class="say">「叫 Claude 把剛剛那篇做成一張圖」</span><span class="arrow"> → </span>轉派給家裡電腦，做好後 Discord 通知，圖附在通知裡</li>
+      <li>早上收到：<span class="say">「今天 3 封帳單、2 個會議；有一題要你決定：A 還是 B？」</span><span class="arrow"> → </span>回「A」就結案</li>
+    </ul></div>
+    <div class="exrow"><div class="exwho c-codex">Codex</div><ul>
+      <li>文案初稿丟給它<span class="arrow"> → </span><span class="say">「開頭第一句不夠抓人，建議改成……」</span></li>
+      <li><span class="say">「做一張商品宣傳圖，上面寫『限時優惠』」</span><span class="arrow"> → </span>圖裡的中文字是正確的</li>
+      <li>Claude 寫完程式<span class="arrow"> → </span><span class="say">「這裡沒處理空白資料，會出錯」</span></li>
+    </ul></div>
+    <div class="exrow"><div class="exwho c-agy">Antigravity</div><ul>
+      <li>文案寫「2024 年新規定」<span class="arrow"> → </span><span class="say">「這是 2023 年的規定，附來源連結」</span></li>
+      <li>Codex 額度用完<span class="arrow"> → </span>生圖自動改由它接手，我不用處理</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>完整流程：發一篇社群貼文</h2>
+  <ol class="flow">
+    <li data-n="1"><span class="who c-grok">Grok</span>我在外面說：「下週活動要發一篇貼文」</li>
+    <li data-n="2"><span class="who c-grok">Grok</span>寫好文案初稿</li>
+    <li data-n="3"><span class="who c-claude">Claude</span>接手，同時交給兩家審稿：<span class="c-codex">Codex</span> 看開頭夠不夠抓人，<span class="c-agy">Antigravity</span> 查數字和日期對不對</li>
+    <li data-n="4"><span class="who c-claude">Claude</span>依照意見定稿，再做好配圖</li>
+    <li data-n="5"><span class="who">Discord＋Grok</span>都通知我「做好了」，附上文案和圖</li>
+    <li data-n="6"><span class="who">我</span>看過沒問題，按確認才發出去</li>
+  </ol>
+  <p class="takeaway">我全程只做兩件事：開口交代，和最後按確認。</p>
+</section>
+
+<section>
+  <h2>協作規則</h2>
+  <div class="rules">
+    <div class="rule"><h3>一件事只交給一個 AI 動手</h3><p>避免兩邊同時改同一份資料，結果互相覆蓋。</p></div>
+    <div class="rule"><h3>重要的稿子三方審</h3><p>Claude 寫初稿，Codex 挑開頭、Antigravity 查事實，最後 Claude 定稿。</p></div>
+    <div class="rule"><h3>收不回來的動作要我確認</h3><p>刪資料、付款、對外發信這類動作，AI 只準備好，我按確認才執行。</p></div>
+    <div class="rule"><h3>客戶資料只放在本機</h3><p>不丟到公開網路，也不送給不該看的 AI。</p></div>
+  </div>
+</section>
+
+<footer>選用原則：不追求一家全包，誰擅長就給誰做，另一家當備援。工具和額度會變動，這份內容以 2026 年 11 月的實際使用為準。</footer>
+
+</div>
+
+</body>
+</html>

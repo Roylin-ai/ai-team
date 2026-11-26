@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<title>AI 團隊 3D 漫畫簡報</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Bangers&display=swap">
+<style>
+/* Layout: full-bleed WebGL stage built for portrait phones; title top-left, speech bubble follows the speaking avatar, narration + controls at the bottom */
+:root{
+  --bg:#0b0e14; --fg:#eef1f6; --muted:#9aa3b2; --line:rgba(255,255,255,.14); --panel:rgba(12,15,22,.82);
+  --ink:#111; --red:#e0262b; --pop:#ffd400;
+  --ui:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--ui);margin:0;overflow:hidden}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.lb{position:absolute;left:0;top:0;white-space:nowrap;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(11,14,20,.72);border:1px solid var(--line);color:var(--fg);opacity:0;transition:opacity .4s}
+.lb.on{opacity:1}
+.hd{position:fixed;left:0;right:0;top:0;padding:14px max(16px,env(safe-area-inset-right,0px)) 18px max(16px,env(safe-area-inset-left,0px));padding-top:calc(14px + env(safe-area-inset-top,0px));background:linear-gradient(rgba(11,14,20,.9),rgba(11,14,20,0));z-index:3;pointer-events:none}
+.ep{font-family:"Bangers","Noto Sans TC";font-size:17px;letter-spacing:.08em;color:var(--pop)}
+.hd h1{margin:0;font-size:clamp(24px,6vw,34px);font-weight:900;line-height:1.2;text-wrap:balance}
+#bub{position:fixed;left:0;top:0;z-index:4;max-width:min(78vw,320px);background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:16px;padding:7px 12px 8px;font-size:15px;font-weight:700;line-height:1.45;box-shadow:3px 3px 0 var(--ink);pointer-events:none;opacity:0;transition:opacity .25s}
+#bub.on{opacity:1;animation:bubIn .35s cubic-bezier(.2,1.5,.4,1)}
+#bub .nm{display:block;font-size:11px;letter-spacing:.04em;margin-bottom:1px}
+#bub .shot{display:block;width:120px;height:62px;margin-top:6px;border:2px solid var(--ink);border-radius:6px;background:linear-gradient(135deg,#ffd9a8,#f0907a)}
+#bub::after{content:"";position:absolute;left:var(--tail,50%);bottom:-11px;width:16px;height:16px;background:#fff;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
+@keyframes bubIn{from{transform:var(--pos) scale(.6)}to{transform:var(--pos) scale(1)}}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;flex-direction:column;gap:10px;padding:28px max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:linear-gradient(rgba(11,14,20,0),rgba(11,14,20,.92) 40%);pointer-events:none}
+#cap{align-self:center;max-width:520px;text-align:center;background:var(--pop);color:var(--ink);border:2.5px solid var(--ink);font-weight:900;font-size:15px;padding:6px 14px;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}
+#cap.on{opacity:1;transform:none}
+.ctrl{display:flex;align-items:center;gap:8px;max-width:520px;width:100%;margin:0 auto;pointer-events:auto}
+.ctrl button{font:inherit;font-size:14px;color:var(--fg);background:rgba(255,255,255,.08);border:0;border-radius:10px;padding:9px 13px;cursor:pointer;white-space:nowrap}
+.ctrl button:focus-visible{outline:2px solid #7ea0f5}
+.ctrl button[aria-pressed="true"]{background:#2f5bd3}
+.prog{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.bars{display:flex;gap:3px}.bars i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.15)}.bars i.on{background:var(--fg)}
+.num{font-size:12px;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+#pow{position:fixed;left:50%;top:40%;z-index:5;font-family:"Bangers","Noto Sans TC";font-size:clamp(56px,16vw,96px);color:var(--red);-webkit-text-stroke:3px var(--ink);text-shadow:5px 5px 0 var(--ink);transform:translate(-50%,-50%) rotate(-8deg);pointer-events:none;opacity:0}
+#pow.on{animation:stamp 1.4s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(2.4)}18%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}75%{opacity:1}100%{opacity:0}}
+#notif{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(92vw,380px);z-index:6;background:rgba(255,255,255,.97);color:#111;border-radius:14px;padding:9px 12px;font-size:13px;box-shadow:0 8px 22px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center}
+#notif svg{width:30px;height:30px;flex:none}
+#notif b{display:block;font-size:12px;color:#555}
+#notif:not([hidden]){animation:drop .4s ease both}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-20px)}to{opacity:1;transform:translateX(-50%)}}
+.qz{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(92vw,400px);z-index:4;background:#fff;color:#111;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:12px}
+.qz .ct{font-size:11px;letter-spacing:.12em;color:#6b7280;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between}
+.qz .q{font-weight:900;font-size:17px;margin-bottom:10px;line-height:1.4}
+.qz .opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.qz .opt{background:#f3f4f6;border:2px solid transparent;border-radius:10px;padding:7px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:10.5px;font-weight:700;color:#111;cursor:pointer}
+.qz .opt svg{width:34px;height:34px}
+.qz .opt:focus-visible{outline:2px solid #2f5bd3}
+.qz .opt.ok{border-color:#16a34a;background:#dcfce7}.qz .opt.bad{border-color:#dc2626;background:#fee2e2;animation:shake .3s}
+.qz .fb{font-size:14px;margin-top:8px;min-height:1.5em;font-weight:700}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,560px);max-height:72vh;overflow:auto;z-index:8;background:#fff;color:#1b1f27;border-radius:18px 18px 0 0;padding:18px max(18px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));box-shadow:0 -10px 30px rgba(0,0,0,.45);font-size:15px;line-height:1.7;animation:up .3s ease both}
+.sheet h2{margin:0 0 10px;font-size:19px;font-weight:900;padding-right:56px}
+.sheet .x{position:sticky;top:0;float:right;font:inherit;font-size:13px;border:0;background:#eef1f6;color:#1b1f27;border-radius:999px;padding:5px 12px;cursor:pointer}
+.sheet p{margin:0 0 10px}.sheet ul,.sheet ol{margin:0 0 10px;padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+.sheet dl{margin:0 0 10px;display:flex;flex-direction:column;gap:8px}.sheet dt{font-weight:900}.sheet dd{margin:0;color:#3d4452}
+.sheet .n{color:#5a6170;font-size:14px}
+@keyframes up{from{transform:translate(-50%,30px);opacity:0}to{transform:translateX(-50%);opacity:1}}
+/* desktop: detail panel sits beside the scene instead of a bottom sheet */
+@media (min-width:1000px) and (min-aspect-ratio:1/1){
+  .sheet{left:auto;right:28px;top:96px;bottom:96px;transform:none;width:400px;max-height:none;border-radius:16px;animation:none;padding:22px 24px;background:rgba(255,255,255,.96)}
+  .sheet .x,#more{display:none}
+  .sheet h2{padding-right:0}
+  .hd h1{font-size:36px}
+  .lb{font-size:13px;padding:3px 10px}
+  #bub{font-size:17px;max-width:360px}
+  .bottom{padding-right:456px}
+  .qz{left:calc(50% - 214px)}
+}
+.hint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;font-size:13px;background:rgba(0,0,0,.65);color:#fff;padding:5px 12px;border-radius:999px;pointer-events:none;transition:opacity .5s}
+.fallback{position:fixed;right:16px;top:70px;font-size:12px;color:var(--muted);z-index:6}
+@media (prefers-reduced-motion: reduce){#bub.on,#pow.on,#notif:not([hidden]){animation:none}#pow.on{opacity:1}}
+</style>
+
+
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8df7"/><stop offset=".6" stop-color="#9b72f2"/><stop offset="1" stop-color="#e86aa6"/></linearGradient>
+    <symbol id="av-claude" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#fbeee6"/><svg x="5" y="5" width="30" height="30" viewBox="0 0 24 24"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z" fill="#D97757" fill-rule="nonzero"></path></svg></symbol>
+    <symbol id="av-grok" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#111111"/><svg x="8" y="8" width="24" height="24" viewBox="0 0 24 24"><path fill="#ffffff" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"></path></svg></symbol>
+    <symbol id="av-codex" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#ffffff"/><svg x="5" y="5" width="30" height="30" viewBox="0 0 24 24"><path d="M19.503 0H4.496A4.496 4.496 0 000 4.496v15.007A4.496 4.496 0 004.496 24h15.007A4.496 4.496 0 0024 19.503V4.496A4.496 4.496 0 0019.503 0z" fill="#fff"></path><path d="M9.064 3.344a4.578 4.578 0 012.285-.312c1 .115 1.891.54 2.673 1.275.01.01.024.017.037.021a.09.09 0 00.043 0 4.55 4.55 0 013.046.275l.047.022.116.057a4.581 4.581 0 012.188 2.399c.209.51.313 1.041.315 1.595a4.24 4.24 0 01-.134 1.223.123.123 0 00.03.115c.594.607.988 1.33 1.183 2.17.289 1.425-.007 2.71-.887 3.854l-.136.166a4.548 4.548 0 01-2.201 1.388.123.123 0 00-.081.076c-.191.551-.383 1.023-.74 1.494-.9 1.187-2.222 1.846-3.711 1.838-1.187-.006-2.239-.44-3.157-1.302a.107.107 0 00-.105-.024c-.388.125-.78.143-1.204.138a4.441 4.441 0 01-1.945-.466 4.544 4.544 0 01-1.61-1.335c-.152-.202-.303-.392-.414-.617a5.81 5.81 0 01-.37-.961 4.582 4.582 0 01-.014-2.298.124.124 0 00.006-.056.085.085 0 00-.027-.048 4.467 4.467 0 01-1.034-1.651 3.896 3.896 0 01-.251-1.192 5.189 5.189 0 01.141-1.6c.337-1.112.982-1.985 1.933-2.618.212-.141.413-.251.601-.33.215-.089.43-.164.646-.227a.098.098 0 00.065-.066 4.51 4.51 0 01.829-1.615 4.535 4.535 0 011.837-1.388zm3.482 10.565a.637.637 0 000 1.272h3.636a.637.637 0 100-1.272h-3.636zM8.462 9.23a.637.637 0 00-1.106.631l1.272 2.224-1.266 2.136a.636.636 0 101.095.649l1.454-2.455a.636.636 0 00.005-.64L8.462 9.23z" fill="url(#lobe-icons-codex-_R_0_)"></path><defs><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-codex-_R_0_" x1="12" x2="12" y1="3" y2="21"><stop stop-color="#B1A7FF"></stop><stop offset=".5" stop-color="#7A9DFF"></stop><stop offset="1" stop-color="#3941FF"></stop></linearGradient></defs></svg></symbol>
+    <symbol id="av-agy" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#ffffff"/><svg x="7" y="7" width="26" height="26" viewBox="0 0 24 24"><mask height="23" id="lobe-icons-antigravity-0-_R_0_" maskUnits="userSpaceOnUse" width="24" x="0" y="1"><path d="M21.751 22.607c1.34 1.005 3.35.335 1.508-1.508C17.73 15.74 18.904 1 12.037 1 5.17 1 6.342 15.74.815 21.1c-2.01 2.009.167 2.511 1.507 1.506 5.192-3.517 4.857-9.714 9.715-9.714 4.857 0 4.522 6.197 9.714 9.715z" fill="#fff"></path></mask><g mask="url(#lobe-icons-antigravity-0-_R_0_)"><g filter="url(#lobe-icons-antigravity-1-_R_0_)"><path d="M-1.018-3.992c-.408 3.591 2.686 6.89 6.91 7.37 4.225.48 7.98-2.043 8.387-5.633.408-3.59-2.686-6.89-6.91-7.37-4.225-.479-7.98 2.043-8.387 5.633z" fill="#FFE432"></path></g><g filter="url(#lobe-icons-antigravity-2-_R_0_)"><path d="M15.269 7.747c1.058 4.557 5.691 7.374 10.348 6.293 4.657-1.082 7.575-5.653 6.516-10.21-1.058-4.556-5.691-7.374-10.348-6.292-4.657 1.082-7.575 5.653-6.516 10.21z" fill="#FC413D"></path></g><g filter="url(#lobe-icons-antigravity-3-_R_0_)"><path d="M-12.443 10.804c1.338 4.703 7.36 7.11 13.453 5.378 6.092-1.733 9.947-6.95 8.61-11.652C8.282-.173 2.26-2.58-3.833-.848-9.925.884-13.78 6.1-12.443 10.804z" fill="#00B95C"></path></g><g filter="url(#lobe-icons-antigravity-4-_R_0_)"><path d="M-12.443 10.804c1.338 4.703 7.36 7.11 13.453 5.378 6.092-1.733 9.947-6.95 8.61-11.652C8.282-.173 2.26-2.58-3.833-.848-9.925.884-13.78 6.1-12.443 10.804z" fill="#00B95C"></path></g><g filter="url(#lobe-icons-antigravity-5-_R_0_)"><path d="M-7.608 14.703c3.352 3.424 9.126 3.208 12.896-.483 3.77-3.69 4.108-9.459.756-12.883C2.69-2.087-3.083-1.871-6.853 1.82c-3.77 3.69-4.108 9.458-.755 12.883z" fill="#00B95C"></path></g><g filter="url(#lobe-icons-antigravity-6-_R_0_)"><path d="M9.932 27.617c1.04 4.482 5.384 7.303 9.7 6.3 4.316-1.002 6.971-5.448 5.93-9.93-1.04-4.483-5.384-7.304-9.7-6.301-4.316 1.002-6.971 5.448-5.93 9.93z" fill="#3186FF"></path></g><g filter="url(#lobe-icons-antigravity-7-_R_0_)"><path d="M2.572-8.185C.392-3.329 2.778 2.472 7.9 4.771c5.122 2.3 11.042.227 13.222-4.63 2.18-4.855-.205-10.656-5.327-12.955-5.122-2.3-11.042-.227-13.222 4.63z" fill="#FBBC04"></path></g><g filter="url(#lobe-icons-antigravity-8-_R_0_)"><path d="M-3.267 38.686c-5.277-2.072 3.742-19.117 5.984-24.83 2.243-5.712 8.34-8.664 13.616-6.592 5.278 2.071 11.533 13.482 9.29 19.195-2.242 5.713-23.613 14.298-28.89 12.227z" fill="#3186FF"></path></g><g filter="url(#lobe-icons-antigravity-9-_R_0_)"><path d="M28.71 17.471c-1.413 1.649-5.1.808-8.236-1.878-3.135-2.687-4.531-6.201-3.118-7.85 1.412-1.649 5.1-.808 8.235 1.878s4.532 6.2 3.119 7.85z" fill="#749BFF"></path></g><g filter="url(#lobe-icons-antigravity-10-_R_0_)"><path d="M18.163 9.077c5.81 3.93 12.502 4.19 14.946.577 2.443-3.612-.287-9.727-6.098-13.658-5.81-3.931-12.502-4.19-14.946-.577-2.443 3.612.287 9.727 6.098 13.658z" fill="#FC413D"></path></g><g filter="url(#lobe-icons-antigravity-11-_R_0_)"><path d="M-.915 2.684c-1.44 3.473-.97 6.967 1.05 7.804 2.02.837 4.824-1.3 6.264-4.772 1.44-3.473.97-6.967-1.05-7.804-2.02-.837-4.824 1.3-6.264 4.772z" fill="#FFEE48"></path></g></g><defs><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="17.587" id="lobe-icons-antigravity-1-_R_0_" width="19.838" x="-3.288" y="-11.917"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="1.117"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="38.565" id="lobe-icons-antigravity-2-_R_0_" width="38.9" x="4.251" y="-13.493"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="5.4"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="36.517" id="lobe-icons-antigravity-3-_R_0_" width="40.955" x="-21.889" y="-10.592"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="4.591"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="36.517" id="lobe-icons-antigravity-4-_R_0_" width="40.955" x="-21.889" y="-10.592"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="4.591"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="36.595" id="lobe-icons-antigravity-5-_R_0_" width="36.632" x="-19.099" y="-10.278"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="4.591"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="34.087" id="lobe-icons-antigravity-6-_R_0_" width="33.533" x=".981" y="8.758"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="4.363"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="35.276" id="lobe-icons-antigravity-7-_R_0_" width="35.978" x="-6.143" y="-21.659"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="3.954"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="46.523" id="lobe-icons-antigravity-8-_R_0_" width="45.114" x="-11.96" y="-.46"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="3.531"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="24.054" id="lobe-icons-antigravity-9-_R_0_" width="25.094" x="10.485" y=".58"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="3.159"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="30.007" id="lobe-icons-antigravity-10-_R_0_" width="33.508" x="5.833" y="-12.467"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="2.669"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="26.151" id="lobe-icons-antigravity-11-_R_0_" width="22.194" x="-8.355" y="-8.876"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="3.303"></feGaussianBlur></filter></defs></svg></symbol>
+    <symbol id="av-me" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#e3e6ec"/><circle cx="20" cy="16" r="6" fill="#6b7280"/><path d="M9 33c2-6 7-9 11-9s9 3 11 9" fill="#6b7280"/></symbol>
+  </defs>
+</svg>
+
+<div id="stage" aria-hidden="true"></div>
+<div id="labels" aria-hidden="true"></div>
+<header class="hd"><div class="ep" id="ep">EPISODE 1</div><h1 id="title">我的 AI 團隊</h1></header>
+<div id="bub" role="status" aria-live="polite"><span class="nm" id="bubName"></span><span id="bubText"></span></div>
+<div id="pow" aria-hidden="true"></div>
+<div id="notif" hidden></div>
+<div class="hint" id="hint">點畫面看下一句・按「說明」看完整文字</div>
+<div class="fallback" id="fallback" hidden>這台裝置無法顯示 3D，對話照常播放</div>
+<div class="bottom">
+  <div id="cap" role="status" aria-live="polite"></div>
+  <nav class="ctrl" aria-label="簡報控制">
+    <button type="button" id="prev" aria-label="上一頁">‹</button>
+    <div class="prog"><div class="bars" id="bars"></div><div class="num" id="num">1 / 12</div></div>
+    <button type="button" id="next" aria-label="下一頁">›</button>
+    <button type="button" id="more">說明</button>
+    <button type="button" id="auto" aria-pressed="false">自動翻頁</button>
+  </nav>
+</div>
+<section class="sheet" id="sheet" hidden aria-label="本頁說明"><button type="button" class="x" id="sheetX">關閉</button><h2 id="sheetT"></h2><div id="sheetB"></div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const P={me:{n:'Roy',id:'av-me',c:'#6b7280'},grok:{n:'Grok',id:'av-grok',c:'#111'},claude:{n:'Claude',id:'av-claude',c:'#c2622d'},codex:{n:'Codex',id:'av-codex',c:'#5b4fd6'},agy:{n:'Antigravity',id:'av-agy',c:'#2f5bd3'}};
+const COL={me:0xcfd6e2,grok:0xb7c1d6,claude:0xe88a55,codex:0x8b7cf6,agy:0x7aa0f0};
+const C={red:0xf06a5a,gold:0xf2c14e,discord:0x8ea1ff,white:0xeef1f6,ok:0x5fd38d};
+const S='sys';
+const pages=[
+ {t:'我的 AI 團隊',b:[[S,'這是 Roy 的 AI 團隊'],['claude','我是 Claude，負責動手做'],['grok','我是 Grok，Roy 在外面都找我'],['codex','Codex，專門挑毛病'],['agy','Antigravity，負責查證'],['me','四個人，各做各擅長的事']]},
+ {t:'一句話記住',b:[['me','用一句話介紹你們？'],['claude','我動手做'],['grok','我接需求、寫文案'],['codex','我們挑毛病'],['agy','順便當備援'],[S,'Claude 動手做，Grok 接需求']]},
+ {t:'團隊成員',b:[['claude','寫程式、做系統、做圖影片音樂，文案也是我定稿'],['grok','Roy 在外面用手機找我，我寫文案、回訊息、早上給摘要'],['codex','我挑文案開頭、做商品圖，也幫 Claude 檢查程式'],['agy','我上網查證附來源，生圖也能當備援'],[S,'Codex 和 Antigravity 由 Claude 自動找來']]},
+ {t:'Grok 是外場，Claude 是內場',b:[[S,'Roy 在外面，身上只有手機'],['me','把剛剛那篇做成一張圖'],['grok','收到，開派工單給家裡的 Claude'],['claude','接單，用家裡電腦開工'],['claude','做好了',{img:1,pow:'DONE!'}],['grok','Roy，做好囉！Discord 也通知你了',{notif:'做好囉！成品附在 Discord'}],[S,'Grok 在外場接單，Claude 在內場做']]},
+ {t:'廚房的三條紅線',b:[['me','順便把舊資料刪一刪'],['grok','刪了收不回來，Claude 先準備好，等你確認'],['me','幫我登入公司後台查一下'],['grok','這個不行。登入後台、讀密碼、傳客戶資料，一律不做',{pow:'NOPE!'}],['claude','還有，家裡電腦關機我就接不到單喔'],[S,'收不回的事等確認，三件事一律不做']]},
+ {t:'大家讀同一本筆記',b:[['me','你們的記憶是共用的嗎？'],['claude','各家記憶不相通，所以大家讀同一本筆記'],['grok','我只能讀，有新發現先丟收件匣'],['claude','我再整理進去。只讓一個人改，才不會亂'],['grok','你在外面跟我說的事，回家 Claude 也知道'],[S,'共用筆記＋7 天對話紀錄＋派工單']]},
+ {t:'審完就走，不留記憶',b:[['claude','資料在這，幫我審一下'],['codex','開頭太弱，建議改這句'],['agy','日期查過了，附上來源'],['codex','審完我就忘了'],['agy','資料也不會留在我這'],[S,'客戶和財務資料不送 Antigravity']]},
+ {t:'沒有一家全能',b:[['claude','我寫程式最強，但電腦關機我就停'],['grok','我手機隨時在，但規則放雲端，久了會跑掉'],['codex','圖裡的文字很準，但我不會自己上網查'],['agy','查證又快，但額度 Google 沒公布'],[S,'各有長短，所以要分工']]},
+ {t:'發一篇社群貼文',b:[['me','幫我把這篇做成圖！'],['grok','收到！我叫家裡的 Claude 做'],['claude','做好初稿了，先給兩位挑錯'],['codex','開頭可以再狠一點'],['agy','日期查過，沒錯'],['claude','定稿了，成品在這',{img:1,pow:'DONE!'}],['grok','Roy，做好囉！成品附上，要發嗎？',{notif:'做好囉！成品附上，要發嗎？'}],['me','確認，發！',{pow:'SEND!'}],[S,'Roy 全程只做兩件事：開口交代、按確認']]},
+ {t:'怎麼用①：在電腦前找 Claude',b:[['me','把這份 Excel 依業務分組，每人一個分頁'],['claude','好，幾分鐘後給你整理好的檔案'],['me','每週一早上自動整理上週業績，推到 Discord'],['claude','程式寫好、時間排好，之後每週自動跑'],['me','做一支 30 秒短影音，上字幕、配音樂'],['claude','成品影片在這',{img:1}],[S,'講白話就好：要什麼成品、給誰看']]},
+ {t:'怎麼用②：在外面找 Grok',b:[['me','明天下午三點跟客戶開會，排進行事曆'],['grok','排好了，前一小時提醒你'],['me','寫三版活動貼文，口氣輕鬆一點'],['grok','三版給你挑'],['grok','早安！今天 3 封帳單、2 個會議。有一題：A 還是 B？'],['me','A'],['grok','收到，照 A 辦，這題結案'],[S,'只有手機也能交代事情']]},
+ {t:'怎麼用③：Codex 和 Antigravity',b:[['claude','這篇文案幫我看一下'],['codex','開頭不夠抓人，建議改成問句'],['claude','做一張圖，上面寫「限時優惠」'],['codex','圖做好了，中文字正確'],['claude','文案寫「2024 年新規定」，對嗎？'],['agy','那是 2023 年的規定，附上來源'],[S,'這兩位由 Claude 自動找，Roy 不用直接操作']]},
+ {t:'你也可以這樣開始',b:[['me','想自己試試看？照這四步'],['me','第一步：先挑一個 AI，從每天重複的小事開始'],['me','第二步：交代時說清楚「做什麼、給誰看、要什麼格式」'],['me','第三步：刪資料、付款、發信這類事，最後自己按確認'],['me','第四步：客戶和財務資料，不要貼進公開的 AI'],['claude','卡住了就直接問，我們會一步一步帶你'],[S,'從小事開始，用順了再加']]},
+ {t:'四條規則',b:[['claude','規則一：一件事只交給一個 AI 動手'],['codex','規則二：重要的稿子三方審'],['grok','規則三：收不回的事，等 Roy 確認'],['agy','規則四：客戶資料只放本機'],['me','照這四條走，就不會亂']]},
+ {t:'另一家當備援',b:[['claude','Codex，這張圖交給你'],['codex','抱歉……額度用完了'],['agy','我來接手！',{pow:'BACKUP!'}],['claude','收到，改走 Antigravity'],['me','一家掛掉，工作照樣跑完'],[S,'誰擅長給誰做，另一家當備援']]},
+ {t:'考考你',b:[['grok','最後考考大家，點頭像作答',{quiz:1}]]}
+];
+const N=pages.length;
+// per-page detail, same depth as the text version
+const MORE={
+ '我的 AI 團隊':'<p>我把四個 AI 當成一個小團隊。每個成員只做自己擅長的事，另一家當備援；其中一家出狀況，工作還能繼續。</p>',
+ '一句話記住':'<p><b>Claude</b> 負責動手做，<b>Grok</b> 負責在外面接需求和寫文案，<b>Codex</b> 和 <b>Antigravity</b> 負責挑毛病和當備援。</p>',
+ '團隊成員':'<dl><dt>Claude｜主工程師</dt><dd>寫程式、做系統、做自動化工具；做圖、影片、音樂；處理電腦裡的報表與 Excel；文案最後定稿。在電腦前直接跟它講。</dd><dt>Grok｜外出窗口</dt><dd>人在外面用手機跟它講，它轉派給家裡電腦的 Claude；寫文案、回訊息、詢價；每天早上整理信件和行程。</dd><dt>Codex｜審稿＋生圖</dt><dd>挑文案開頭夠不夠抓人；商品照、圖裡要有正確中文字；幫 Claude 檢查程式。</dd><dt>Antigravity｜查證＋備援</dt><dd>上網查證並附來源；生圖備援，速度較快。客戶和財務資料一律不送給它。</dd></dl><p class="n">Codex 和 Antigravity 由 Claude 自動叫，Roy 不用直接操作。</p>',
+ 'Grok 是外場，Claude 是內場':'<p>想像一間餐廳：Grok 是外場服務生，Claude 是內場主廚，廚房就是家裡那台電腦。</p><dl><dt>點餐</dt><dd>手機跟 Grok 講白話，例如「把剛剛那篇做成一張圖」。</dd><dt>送進廚房</dt><dd>Grok 開一張派工單，家裡電腦上的 Claude 用電腦裡的工具和資料做出成品。</dd><dt>叫號取餐</dt><dd>做好 Discord（聊天軟體）跳通知、成品直接附上；Grok 也會在聊天裡回報。</dd></dl><p class="n">為什麼不直接在手機用 Claude？資料、工具、自動化程式都在家裡電腦，手機版碰不到。</p>',
+ '廚房的三條紅線':'<ul><li><b>廚房要開著</b>：家裡電腦關機，就派不了工。</li><li><b>收不回的事要確認</b>：刪資料、付款、對外發信，Claude 只做到準備好，Roy 回「確認」才執行。</li><li><b>一律不做</b>：登入公司後台、讀出密碼、把客戶資料傳出去。</li></ul>',
+ '大家讀同一本筆記':'<p>各家 AI 的記憶不相通，所以讓它們讀同一份放在電腦裡的筆記。重點是<b>只讓一個人負責改</b>，筆記才不會越寫越亂。</p><dl><dt>共用筆記本</dt><dd>偏好、規則、各專案進度，寫成一份份筆記檔。Claude 開工自動讀、做完更新；Grok 只能讀，新發現寫進收件匣，由 Claude 整理進去。</dd><dt>共用對話紀錄</dt><dd>最近 7 天的重點對話記在同一個檔案。在外面跟 Grok 講過的事，回到電腦前 Claude 也看得到，不用重講。</dd><dt>派工單</dt><dd>Grok 派給 Claude 的每件工作都有一張單：要做什麼、做到哪、成品在哪。做完 Discord 通知、成品附上，Grok 也會回報。</dd></dl>',
+ '審完就走，不留記憶':'<p>Codex 和 Antigravity 不留記憶，像外包審稿人：每次由 Claude 把需要的資料一起交過去，審完就結束。</p><p>好處是不會帶著過時的印象，資料也不會留在別人那邊。客戶和財務資料不送 Antigravity。</p>',
+ '沒有一家全能':'<dl><dt>Claude</dt><dd>＋ 寫程式、做系統最強；能直接操作電腦裡的檔案和工具<br>－ 電腦關機就用不了本機功能；用量額度有限</dd><dt>Grok</dt><dd>＋ 手機隨時能用；文案口語有人味；能 24 小時跑排程<br>－ 規則放雲端，用久了容易跑掉</dd><dt>Codex</dt><dd>＋ 圖中文字、商品照很準；能出大尺寸圖；審程式很細<br>－ 不會主動上網查證；出圖較慢</dd><dt>Antigravity</dt><dd>＋ 會上網查證附來源；出圖快<br>－ 額度 Google 沒公布，用完可能鎖好幾天；不碰客戶資料</dd></dl>',
+ '發一篇社群貼文':'<ol><li>在外面跟 Grok 說：「下週活動要發一篇貼文」</li><li>Grok 寫好文案初稿</li><li>Claude 接手，同時交給 Codex 看開頭、Antigravity 查數字日期</li><li>Claude 依意見定稿，做好配圖</li><li>Discord＋Grok 通知「做好了」，附上文案和圖</li><li>Roy 看過沒問題，按確認才發出去</li></ol>',
+ '怎麼用①：在電腦前找 Claude':'<p class="n">直接打字交代，例如：</p><ul><li>「把這份 Excel 依業務分組，每人一個分頁」→ 整理好的檔案</li><li>「每週一早上自動整理上週業績，推到 Discord」→ 程式寫好、排好時間，之後每週自動跑</li><li>「做一支 30 秒短影音，上字幕、配音樂」→ 成品影片</li><li>「幫我做一個客戶追蹤小工具」→ 瀏覽器打開就能用的網頁工具</li></ul>',
+ '怎麼用②：在外面找 Grok':'<ul><li>「明天下午三點跟客戶開會，排進行事曆」→ 直接排好</li><li>「寫三版活動貼文，口氣輕鬆一點」→ 當場給文案</li><li>「叫 Claude 把剛剛那篇做成一張圖」→ 轉派給家裡電腦，做好 Discord 通知，圖附在訊息裡</li><li>早上收到「今天 3 封帳單、2 個會議；有一題：A 還是 B？」→ 回「A」就結案</li></ul>',
+ '怎麼用③：Codex 和 Antigravity':'<ul><li>文案初稿交給 Codex →「開頭第一句不夠抓人，建議改成……」</li><li>「做一張商品宣傳圖，上面寫『限時優惠』」→ 圖裡的中文字正確</li><li>Claude 寫完程式 → Codex：「這裡沒處理空白資料，會出錯」</li><li>文案寫「2024 年新規定」→ Antigravity 上網查：「這是 2023 年的規定」並附來源</li><li>Codex 額度用完 → 生圖自動改由 Antigravity 接手</li></ul>',
+ '你也可以這樣開始':'<ol><li><b>從小事開始</b>：挑一個 AI，先交代每天重複的小事，例如整理表格、寫回覆草稿。</li><li><b>交代公式</b>：做什麼＋給誰看＋要什麼格式。例：「把這週客訴整理成三點，給主管看，用條列」。</li><li><b>收不回的事自己按</b>：刪資料、付款、對外發信，讓 AI 準備好，最後由你確認。</li><li><b>保護資料</b>：客戶和財務資料不要貼進公開的 AI 服務。</li></ol>',
+ '四條規則':'<ol><li><b>一件事只交給一個 AI 動手</b>：避免兩邊同時改同一份資料，互相覆蓋。</li><li><b>重要的稿子三方審</b>：Claude 初稿，Codex 挑開頭、Antigravity 查事實，Claude 定稿。</li><li><b>收不回的動作要確認</b>：刪資料、付款、對外發信，AI 只準備好，Roy 按確認才執行。</li><li><b>客戶資料只放本機</b>：不丟到公開網路，也不送給不該看的 AI。</li></ol>',
+ '另一家當備援':'<p>選用原則：不追求一家全包，誰擅長就給誰做，另一家當備援。一家額度用完或掛掉，工作照樣跑完。</p><p class="n">工具和額度會變動，以 2026 年 11 月的實際使用為準。</p>'
+};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hold=t=>Math.max(1.5,t.length/6+1)*1000;
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const clamp01=x=>Math.max(0,Math.min(1,x));
+const $=id=>document.getElementById(id);
+const avHTML=w=>`<svg aria-hidden="true"><use href="#${P[w].id}"/></svg>`;
+
+let gl=!!window.THREE,renderer,scene,camera;
+const scenes=[];
+if(gl){try{renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));$('stage').appendChild(renderer.domElement)}catch(e){gl=false}}
+if(!gl)$('fallback').hidden=false;
+
+if(gl){
+scene=new THREE.Scene();scene.background=new THREE.Color(0x0b0e14);scene.fog=new THREE.Fog(0x0b0e14,22,70);
+camera=new THREE.PerspectiveCamera(45,1,.1,200);camera.position.set(0,2,16);
+scene.add(new THREE.AmbientLight(0xffffff,.55));
+const key=new THREE.PointLight(0xffffff,1.1,80);key.position.set(5,9,10);scene.add(key);
+const rim=new THREE.PointLight(0x7aa0f0,.5,60);rim.position.set(-8,-3,-6);scene.add(rim);
+
+const gc=document.createElement('canvas');gc.width=gc.height=128;const gx=gc.getContext('2d');const grd=gx.createRadialGradient(64,64,0,64,64,64);
+grd.addColorStop(0,'rgba(255,255,255,1)');grd.addColorStop(.25,'rgba(255,255,255,.45)');grd.addColorStop(1,'rgba(255,255,255,0)');gx.fillStyle=grd;gx.fillRect(0,0,128,128);
+const glowTex=new THREE.CanvasTexture(gc);
+{const n=1400,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const r=18+Math.random()*34,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);pos[i*3]=r*Math.sin(ph)*Math.cos(th);pos[i*3+1]=r*Math.cos(ph);pos[i*3+2]=r*Math.sin(ph)*Math.sin(th)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));const st=new THREE.Points(g,new THREE.PointsMaterial({color:0x8090a8,size:.08,transparent:true,opacity:.75}));scene.add(st);scene.userData.stars=st;
+ const grid=new THREE.GridHelper(60,60,0x1f2633,0x161b25);grid.position.y=-5;grid.material.transparent=true;grid.material.opacity=.45;scene.add(grid)}
+
+const TEX={};
+function iconTex(w){if(TEX[w])return TEX[w];const c=document.createElement('canvas');c.width=c.height=256;const t=new THREE.CanvasTexture(c);TEX[w]=t;
+  const sym=document.getElementById(P[w].id);const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="256" height="256">${sym.innerHTML}</svg>`;
+  const img=new Image();img.onload=()=>{const x=c.getContext('2d');x.clearRect(0,0,256,256);x.drawImage(img,0,0,256,256);t.needsUpdate=true};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);return t}
+function glow(color,size){const m=new THREE.SpriteMaterial({map:glowTex,color,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});const s=new THREE.Sprite(m);s.scale.set(size,size,1);s.renderOrder=1;return s}
+function tube(curve,color,op=.25){return new THREE.Mesh(new THREE.TubeGeometry(curve,64,.025,8,false),new THREE.MeshBasicMaterial({color,transparent:true,opacity:op}))}
+function arc(a,b,dx=0,dy=0,dz=0){const m=a.clone().add(b).multiplyScalar(.5);m.x+=dx;m.y+=dy;m.z+=dz;return new THREE.QuadraticBezierCurve3(a.clone(),m,b.clone())}
+function packet(color,size=.1){const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.SphereGeometry(size,16,12),new THREE.MeshBasicMaterial({color})));const s=glow(color,size*9);s.material.opacity=.8;g.add(s);return g}
+function flow(curve,color,n=3,speed=.4,size=.08,path=true){const group=new THREE.Group();if(path)group.add(tube(curve,color));const ps=[];for(let i=0;i<n;i++){const p=packet(color,size);group.add(p);ps.push(p)}
+  return{group,update(t){ps.forEach((p,i)=>{const u=(t*speed+i/n)%1;p.position.copy(curve.getPoint(u));p.scale.setScalar(.35+.65*Math.sin(u*Math.PI))})}}}
+function anchor(g,x,y,z=0){const o=new THREE.Object3D();o.position.set(x,y,z);g.add(o);return o}
+function house(){const h=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.5,1.8),new THREE.MeshStandardMaterial({color:0x2a3242,roughness:.7}));
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(1.75,1.1,4),new THREE.MeshStandardMaterial({color:0x3b4559,roughness:.6}));roof.position.y=1.3;roof.rotation.y=Math.PI/4;
+  const win=new THREE.Mesh(new THREE.PlaneGeometry(.8,.6),new THREE.MeshBasicMaterial({color:COL.claude}));win.position.set(0,.05,.91);
+  const g2=glow(COL.claude,2.6);g2.position.set(0,0,1.1);g2.material.opacity=.4;h.add(body,roof,win,g2);h.userData={glow:g2};return h}
+function dust(color,n=16){const pos=new Float32Array(n*3),dir=[];for(let i=0;i<n;i++)dir.push(new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize());
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const p=new THREE.Points(g,new THREE.PointsMaterial({color,size:.1,transparent:true,opacity:0,depthWrite:false}));
+  p.userData.set=k=>{for(let i=0;i<n;i++){pos[i*3]=dir[i].x*k;pos[i*3+1]=dir[i].y*k;pos[i*3+2]=dir[i].z*k}g.attributes.position.needsUpdate=true};return p}
+
+function SC(o){const s={group:new THREE.Group(),labels:[],chars:{},toks:[],dir:new THREE.Vector3(...(o.dir||[0,.25,1])).normalize(),look:new THREE.Vector3(...(o.look||[0,0,0])),fit:o.fit||[5.6,8],update:()=>{},onBeat:null,anchorFor:null};
+  o.build(s,s.group);s.group.visible=false;scene.add(s.group);scenes.push(s)}
+function L(s,obj,text,dy=-.7){const el=document.createElement('div');el.className='lb';el.textContent=text;$('labels').appendChild(el);const l={obj,dy,el};s.labels.push(l);return l}
+function tok(s,w,x,y,z=0,size=1,name=true){const g=new THREE.Group();const gw=glow(COL[w],size*2.4);gw.material.opacity=.4;g.add(gw);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:iconTex(w),transparent:true,depthWrite:false}));sp.scale.set(size,size,1);sp.renderOrder=2;g.add(sp);
+  g.position.set(x,y,z);g.userData={w,size,sp,glow:gw,base:size};s.group.add(g);if(!s.chars[w])s.chars[w]=g;s.toks.push(g);
+  if(name)L(s,g,P[w].n,-(size*.55+.05));return g}
+
+// 1 cover: four members orbit, Roy above
+SC({fit:[5.8,6.5],dir:[0,.35,1],build(s,g){
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,.012,8,180),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.2}));ring.rotation.x=Math.PI/2;g.add(ring);
+  const ts=['claude','grok','codex','agy'].map(w=>tok(s,w,0,0,0,.95));tok(s,'me',0,2.7,0,.8);
+  s.update=t=>ts.forEach((o,i)=>{const a=t*.3+i*Math.PI/2;o.position.set(Math.cos(a)*2.2,Math.sin(t*1.1+i)*.18,Math.sin(a)*2.2)})}});
+
+// 2 summary graph
+SC({fit:[5.8,8],dir:[0,.1,1],build(s,g){
+  const cl=tok(s,'claude',0,.1,0,1.45),gr=tok(s,'grok',-1.5,2.8,0,.95),me=tok(s,'me',1.5,2.8,0,.8),cx=tok(s,'codex',-1.6,-2.7,0,.9),ag=tok(s,'agy',1.6,-2.7,0,.9);
+  const f=[flow(arc(me.position,gr.position,0,.5,.3),COL.me,2,.5),flow(arc(gr.position,cl.position,-.4,0,.4),COL.grok,3,.5),flow(arc(cl.position,cx.position,.3,0,.5),COL.claude,2,.45),flow(arc(cx.position,cl.position,-.5,0,-.5),COL.codex,2,.45),flow(arc(cl.position,ag.position,-.3,0,.5),COL.claude,2,.45),flow(arc(ag.position,cl.position,.5,0,-.5),COL.agy,2,.45)];
+  f.forEach(x=>g.add(x.group));s.update=t=>f.forEach(x=>x.update(t))}});
+
+// 3 members on pedestals (2x2)
+SC({fit:[5.8,7.6],dir:[0,.45,1],build(s,g){
+  [['claude',-1.4,1.6],['grok',1.4,1.6],['codex',-1.4,-2],['agy',1.4,-2]].forEach(([w,x,y])=>{
+    const ped=new THREE.Mesh(new THREE.CylinderGeometry(.7,.85,.3,48),new THREE.MeshStandardMaterial({color:0x1c2230,roughness:.6,metalness:.3}));ped.position.set(x,y-1.05,0);g.add(ped);
+    const rimm=new THREE.Mesh(new THREE.TorusGeometry(.72,.02,8,64),new THREE.MeshBasicMaterial({color:COL[w]}));rimm.rotation.x=Math.PI/2;rimm.position.set(x,y-.89,0);g.add(rimm);
+    const beam=new THREE.Mesh(new THREE.CylinderGeometry(.45,.7,1,32,1,true),new THREE.MeshBasicMaterial({color:COL[w],transparent:true,opacity:.08,side:THREE.DoubleSide,depthWrite:false}));beam.position.set(x,y-.4,0);g.add(beam);
+    tok(s,w,x,y,0,1.05)});
+  s.update=t=>s.toks.forEach((o,i)=>{o.position.y=(i<2?1.6:-2)+Math.sin(t*1.4+i*.8)*.12})}});
+
+// 4 restaurant: phone (Roy+Grok) -> home kitchen (Claude) -> back
+SC({fit:[5.8,9.8],dir:[0,.15,1],build(s,g){
+  const phone=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(1,1.9,.12),new THREE.MeshStandardMaterial({color:0x222a38,roughness:.4,metalness:.5}));
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(.86,1.66),new THREE.MeshBasicMaterial({color:COL.grok,transparent:true,opacity:.35}));scr.position.z=.065;phone.add(body,scr);phone.position.set(0,3,0);g.add(phone);
+  tok(s,'me',-1.6,3.3,.3,.85);tok(s,'grok',1.6,3.3,.3,.9);
+  const h=house();h.scale.setScalar(.9);h.position.set(0,-2.7,0);h.rotation.y=.45;g.add(h);L(s,h,'家裡電腦',-1.15);
+  tok(s,'claude',1.75,-1.9,1,.95);
+  const go=new THREE.QuadraticBezierCurve3(new THREE.Vector3(.3,2,0),new THREE.Vector3(2.5,.2,.5),new THREE.Vector3(.4,-1.6,.9));
+  const back=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.4,-1.6,.9),new THREE.Vector3(-2.5,.2,.5),new THREE.Vector3(-.3,2,0));
+  g.add(tube(go,COL.grok,.3),tube(back,C.discord,.3));const p1=packet(COL.grok,.15),p2=packet(C.discord,.15);g.add(p1,p2);
+  L(s,anchor(g,...go.getPoint(.5).toArray()),'派工單',.35);L(s,anchor(g,...back.getPoint(.5).toArray()),'Discord＋Grok 通知',.35);
+  s.update=t=>{const c=t%6.5;p1.visible=c<2.2;if(p1.visible)p1.position.copy(go.getPoint(ease(c/2.2)));
+    h.userData.glow.material.opacity=(c>=2.2&&c<3.8)?.55+.35*Math.sin(t*14):.35;
+    p2.visible=c>=3.8&&c<6;if(p2.visible)p2.position.copy(back.getPoint(ease((c-3.8)/2.2)));scr.material.opacity=c>=5.9?.95:.35}}});
+
+// 5 guarded kitchen
+SC({fit:[5.8,9.4],dir:[0,.3,1],build(s,g){
+  const h=house();h.scale.setScalar(.72);h.position.set(0,-.9,0);g.add(h);
+  const shMat=new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:.12});const sh=new THREE.Mesh(new THREE.IcosahedronGeometry(2,2),shMat);sh.position.y=-.4;g.add(sh);
+  const dirs=[new THREE.Vector3(1,.45,.2),new THREE.Vector3(.55,1,.3),new THREE.Vector3(1,-.25,.6)].map(v=>v.normalize());
+  const reds=dirs.map(()=>{const p=packet(C.red,.14);g.add(p);return p});const y=packet(C.gold,.15);g.add(y);
+  tok(s,'me',-1.6,3.4,0,.85);tok(s,'grok',1.6,3.4,0,.9);tok(s,'claude',0,-3.6,.5,.9);
+  L(s,anchor(g,1.9,-2.7),'✕ 一律擋下',0);L(s,anchor(g,-1.9,-2.7),'‖ 等 Roy 確認',0);
+  const A=new THREE.Vector3(-3.4,1.2,0),B=new THREE.Vector3(-2.05,.2,0),O=new THREE.Vector3(0,-.8,0),Ctr=new THREE.Vector3(0,-.4,0);
+  s.update=t=>{let hitR=0,okG=0;
+    reds.forEach((p,i)=>{const ph=(t*.33+i/3)%1;const r=ph<.5?4.4-4.8*ph:2+4.8*(ph-.5);p.position.copy(dirs[i]).multiplyScalar(r).add(Ctr);if(r<2.3)hitR=1});
+    const c=t%6;y.visible=c<5;
+    if(c<2)y.position.lerpVectors(A,B,ease(c/2));else if(c<3.4){y.position.copy(B);y.scale.setScalar(1+.25*Math.sin(t*10))}else if(c<5){y.scale.setScalar(1);y.position.lerpVectors(B,O,ease((c-3.4)/1.6));if(c<4)okG=1}
+    if(okG){shMat.color.setHex(C.ok);shMat.opacity=.4}else if(hitR){shMat.color.setHex(C.red);shMat.opacity=.35}else{shMat.color.setHex(0xffffff);shMat.opacity=.12}
+    sh.rotation.y=t*.12;sh.rotation.x=t*.05}}});
+
+// 6 shared notebook
+SC({fit:[5.8,8.6],dir:[0,.3,1],build(s,g){
+  const book=new THREE.Group();const cov=new THREE.Mesh(new THREE.BoxGeometry(2,.12,2.6),new THREE.MeshStandardMaterial({color:0xdfe5ee,emissive:0x334055,roughness:.5}));
+  const pages=new THREE.Mesh(new THREE.BoxGeometry(1.9,.25,2.5),new THREE.MeshStandardMaterial({color:0xf6f1e4,roughness:.9}));pages.position.y=.18;const cov2=cov.clone();cov2.position.y=.36;
+  const bg=glow(0xffffff,4);bg.material.opacity=.2;book.add(cov,pages,cov2,bg);book.position.set(0,.3,0);book.rotation.x=.45;g.add(book);L(s,book,'共用筆記（只有 Claude 改）',-1.1);
+  const cl=tok(s,'claude',1.7,-2.5,.6,1),gr=tok(s,'grok',-1.7,-2.5,.6,.9);tok(s,'me',1.8,3,0,.8);
+  const inbox=new THREE.Mesh(new THREE.BoxGeometry(.9,.6,.9),new THREE.MeshBasicMaterial({color:COL.grok,wireframe:true,transparent:true,opacity:.6}));inbox.position.set(-1.8,2.7,0);g.add(inbox);L(s,inbox,'收件匣',-.6);
+  const bp=book.position;
+  const f=[flow(arc(cl.position,bp,.5,0,.7),COL.claude,3,.42),flow(arc(bp,cl.position,.3,0,-.7),COL.claude,3,.42),flow(arc(bp,gr.position,-.3,0,.5),COL.grok,3,.38),flow(arc(gr.position,inbox.position,-.9,0,.3),COL.grok,2,.4),flow(arc(inbox.position,bp,.3,.6,.2),COL.claude,2,.35)];
+  f.forEach(x=>g.add(x.group));s.update=t=>{f.forEach(x=>x.update(t));book.position.y=.3+Math.sin(t*1.2)*.08;inbox.rotation.y=t*.5}}});
+
+// 7 outsourced reviewers, no memory
+SC({fit:[5.8,8.2],dir:[0,.15,1],build(s,g){
+  const cl=tok(s,'claude',0,2.6,0,1.2),cx=tok(s,'codex',-1.6,-2,0,.95),ag=tok(s,'agy',1.6,-2,0,.95);
+  const tg=[cx,ag].map((o,i)=>{const sx=i?1:-1;const out=arc(cl.position,o.position,sx*.9,0,.5),back=arc(o.position,cl.position,sx*.1,0,-.5);g.add(tube(out,COL.claude,.2),tube(back,C.ok,.2));
+    const po=packet(COL.claude,.13),pb=packet(C.ok,.12),d=dust(COL[o.userData.w]);d.position.copy(o.position);g.add(po,pb,d);return{o,out,back,po,pb,d}});
+  L(s,anchor(g,0,-3.5),'審完就散，不留記憶',0);
+  s.update=t=>tg.forEach((x,i)=>{const c=(t+i*.35)%5;x.po.visible=c<1.6;if(x.po.visible)x.po.position.copy(x.out.getPoint(ease(c/1.6)));
+    const b=clamp01((c-1.6)/1.2);x.d.material.opacity=c>=1.6&&c<2.8?1-b:0;x.d.userData.set(.3+1.6*b);x.o.userData.glow.material.opacity=c>=1.5&&c<2.2?1:.4;
+    x.pb.visible=c>=2.2&&c<3.9;if(x.pb.visible)x.pb.position.copy(x.back.getPoint(ease((c-2.2)/1.7)))})}});
+
+// 8 pros/cons ring
+SC({fit:[5.8,5.6],dir:[0,.4,1],build(s,g){
+  const ring=new THREE.Group();ring.rotation.x=.2;g.add(ring);
+  const tor=new THREE.Mesh(new THREE.TorusGeometry(2.1,.015,8,180),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.15}));tor.rotation.x=Math.PI/2;ring.add(tor);
+  const ts=['claude','grok','codex','agy'].map(w=>{const o=tok(s,w,0,0,0,1);g.remove(o);ring.add(o);return o});
+  s.update=t=>ts.forEach((o,i)=>{const a=t*.18+i*Math.PI/2;o.position.set(Math.cos(a)*2.1,0,Math.sin(a)*2.1)})}});
+
+// 9 workflow: a token walks 6 stations following the dialogue
+SC({fit:[5.8,9.8],dir:[0,.2,1],build(s,g){
+  const pts=[[-1.4,3.6],[1.4,2.3],[-1.4,.9],[1.4,-.6],[-1.4,-2],[1.4,-3.4]].map(([x,y])=>new THREE.Vector3(x,y,0));
+  const who=['me','grok','claude','claude','grok','me'];
+  const st=pts.map((p,i)=>tok(s,who[i],p.x,p.y,p.z,.8,i===0||i===1||i===2));
+  for(let i=0;i<5;i++)g.add(tube(arc(pts[i],pts[i+1],0,.3,.3),0xffffff,.14));
+  const mc=tok(s,'codex',-2.4,-.3,.6,.55),ma=tok(s,'agy',-.4,-.1,.6,.55);
+  const fr=[flow(arc(pts[2],mc.position,-.3,0,.2),COL.codex,2,.6,.05),flow(arc(pts[2],ma.position,.3,0,.2),COL.agy,2,.6,.05)];fr.forEach(x=>g.add(x.group));
+  const pk=packet(0xffffff,.13);g.add(pk);const map=[0,1,2,2,2,3,4,5,5];const anch=[st[0],st[1],st[2],mc,ma,st[3],st[4],st[5]];
+  let from=pts[0].clone(),to=pts[0].clone(),since=0;
+  s.anchorFor=(w,i)=>anch[i]||s.chars[w];
+  s.onBeat=(i,t)=>{from=pk.position.clone();to=pts[map[Math.min(i,map.length-1)]].clone();since=t};
+  s.reset=()=>{pk.position.copy(pts[0]);from=pts[0].clone();to=pts[0].clone()};
+  s.update=t=>{pk.position.lerpVectors(from,to,ease(clamp01((t-since)/.8)));fr.forEach(x=>x.update(t))}}});
+
+// how-to pages: characters on top, result tiles stack in below as each reply lands
+function tiles(s,g,list,y0,step,w=3.9){return list.map(([beatIdx,txt,colorKey],i)=>{const tg=new THREE.Group();
+  const box=new THREE.Mesh(new THREE.BoxGeometry(w,.9,.1),new THREE.MeshStandardMaterial({color:0x161c27,roughness:.5,metalness:.3}));
+  const edge=new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry),new THREE.LineBasicMaterial({color:COL[colorKey]||colorKey}));
+  const gw=glow(COL[colorKey]||colorKey,2.6);gw.material.opacity=.15;gw.position.z=-.2;
+  tg.add(gw,box,edge);tg.position.set(0,y0-i*step,0);tg.visible=false;tg.userData.beat=beatIdx;g.add(tg);L(s,tg,txt,.13);return tg})}
+function demo(chars,list,y0=1.3,step=1.4){SC({fit:[5.8,9.2],dir:[0,.15,1],build(s,g){
+  chars.forEach(([w,x,y,sz])=>tok(s,w,x,y,0,sz));
+  const ts=tiles(s,g,list,y0,step);
+  s.reset=()=>ts.forEach(x=>{x.visible=false;x.userData.since=null});
+  s.onBeat=(i,t)=>ts.forEach(x=>{if(x.userData.beat===i){x.visible=true;x.userData.since=t}});
+  s.labelOn=l=>{const tg=ts.find(x=>x===l.obj);return !tg||tg.visible};
+  s.update=t=>ts.forEach((x,i)=>{if(!x.visible)return;const k=ease(clamp01((t-x.userData.since)/.5));x.scale.setScalar(.5+.5*k);x.rotation.x=Math.sin(t*.8+i)*.08})}})}
+demo([['me',-1.5,3.3,.85],['claude',1.5,3.3,1]],[[1,'✓ 分組好的 Excel','claude'],[3,'✓ 每週自動業績報表','claude'],[5,'✓ 30 秒短影音成品','claude']]);
+demo([['me',-1.5,3.3,.85],['grok',1.5,3.3,.95]],[[1,'✓ 行事曆排好＋提醒','grok'],[3,'✓ 三版文案任你挑','grok'],[6,'✓ 回一個字就結案','grok']]);
+demo([['claude',-1.8,3.3,.95],['codex',0,3.5,.85],['agy',1.8,3.3,.85]],[[1,'✓ 更抓人的開頭','codex'],[3,'✓ 中文字正確的宣傳圖','codex'],[5,'✓ 查證結果＋來源','agy']]);
+demo([['me',0,3.4,.95],['claude',1.9,-3.7,.8]],[[1,'1 從每天重複的小事開始',C.gold],[2,'2 說清楚：做什麼・給誰・什麼格式',C.gold],[3,'3 收不回的事，自己按確認',C.gold],[4,'4 客戶資料不貼公開 AI',C.gold]],1.8,1.3);
+
+// 10 four rules: tiles drop in one per beat
+SC({fit:[5.8,7.8],dir:[0,.15,1],build(s,g){
+  const rules=[['claude','一件事一個 AI'],['codex','重要稿三方審'],['grok','收不回等確認'],['agy','客戶資料留本機']];
+  const tiles=rules.map(([w,txt],i)=>{const tg=new THREE.Group();const x=i%2?1.35:-1.35,y=i<2?1.5:-1;
+    const box=new THREE.Mesh(new THREE.BoxGeometry(2.5,1.5,.1),new THREE.MeshStandardMaterial({color:0x161c27,roughness:.5,metalness:.3}));
+    const edge=new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry),new THREE.LineBasicMaterial({color:COL[w]}));
+    tg.add(box,edge);tg.position.set(x,y,0);tg.visible=false;g.add(tg);L(s,tg,`${i+1}. ${txt}`,.05);
+    const t=tok(s,w,x-.95,y+.8,.3,.6,false);t.visible=false;tg.userData.t=t;return tg});
+  tok(s,'me',0,-3.2,0,.85);
+  s.reset=()=>tiles.forEach(x=>{x.visible=false;x.userData.t.visible=false;x.userData.since=null});
+  s.onBeat=(i,t)=>{if(i<4){tiles[i].visible=true;tiles[i].userData.t.visible=true;tiles[i].userData.since=t}};
+  s.labelOn=l=>{const tg=tiles.find(x=>x===l.obj);return !tg||tg.visible};
+  s.update=t=>tiles.forEach((x,i)=>{if(!x.visible)return;const k=ease(clamp01((t-x.userData.since)/.5));x.scale.setScalar(.6+.4*k);x.rotation.y=Math.sin(t*.6+i)*.12})}});
+
+// 11 failover
+SC({fit:[5.8,8.8],dir:[0,.15,1],build(s,g){
+  const cl=tok(s,'claude',0,2.6,0,1.2),cx=tok(s,'codex',-1.6,-1.5,0,.95),ag=tok(s,'agy',1.6,-1.5,0,.95);tok(s,'me',0,-3.6,0,.8);
+  const toC=arc(cl.position,cx.position,-.5,0,.3),toA=arc(cl.position,ag.position,.5,0,.3);const tC=tube(toC,COL.codex,.3),tA=tube(toA,COL.agy,.12);g.add(tC,tA);
+  const ps=[0,1,2].map(()=>{const p=packet(COL.claude,.1);g.add(p);return p});let down=false;
+  s.reset=()=>{down=false};s.onBeat=i=>{down=i>=1};
+  s.update=t=>{cx.userData.sp.material.opacity=down?.3:1;cx.userData.glow.material.opacity=down?.05:.4;tC.material.opacity=down?.06:.3;tA.material.opacity=down?.45:.12;
+    ag.userData.glow.material.opacity=down?.6+.3*Math.sin(t*6):.4;ps.forEach((p,i)=>{const u=(t*.45+i/3)%1;p.position.copy((down?toA:toC).getPoint(u));p.scale.setScalar(.4+.6*Math.sin(u*Math.PI))})}}});
+
+// 12 quiz line-up
+SC({fit:[5.8,4.6],dir:[0,.2,1],look:[0,-.6,0],build(s,g){
+  ['grok','claude','codex','agy'].forEach((w,i)=>tok(s,w,-2.1+i*1.4,0,0,1));
+  s.update=t=>s.toks.forEach((o,i)=>{o.position.y=Math.sin(t*1.6+i)*.12;const hl=o.userData.hl;o.userData.glow.material.opacity=hl?.9:.4})}});
+}
+
+// ---------- player ----------
+let cur=0,beat=0,timer=null,auto=false,enterT=0,speaker=null,bubTail=null;
+const bars=$('bars');bars.innerHTML='<i></i>'.repeat(N);
+const bub=$('bub');
+function now(){return performance.now()/1000}
+function clearT(){clearTimeout(timer);timer=null}
+function hideBub(){bub.classList.remove('on');speaker=null}
+function setCap(t){const c=$('cap');if(t){c.textContent=t;c.classList.add('on')}else c.classList.remove('on')}
+function pow(t){const p=$('pow');p.textContent=t;p.classList.remove('on');void p.offsetWidth;p.classList.add('on')}
+function notif(t){const n=$('notif');if(!t){n.hidden=true;return}n.innerHTML=`${avHTML('grok')}<div><b>Grok・AI 團隊</b>${t.replace(/[&<>]/g,'')}</div>`;n.hidden=false}
+function showBeat(){
+  clearT();const pg=pages[cur];
+  if(beat>=pg.b.length){if(auto)timer=setTimeout(()=>go(cur+1<N?cur+1:0),2200);return}
+  const [w,t,o={}]=pg.b[beat];const sc=scenes[cur];
+  notif(null);
+  if(w===S){hideBub();setCap(t)}
+  else{
+    let a=null;if(sc){a=sc.anchorFor?sc.anchorFor(w,beat):sc.chars[w]}
+    speaker={w,a};$('bubName').textContent=P[w].n;$('bubName').style.color=P[w].c;
+    $('bubText').innerHTML=t.replace(/[&<>]/g,'')+(o.img?'<span class="shot"></span>':'');
+    bub.classList.remove('on');void bub.offsetWidth;bub.classList.add('on');
+  }
+  if(sc&&sc.onBeat)sc.onBeat(beat,now()-enterT);
+  if(o.pow)setTimeout(()=>pow(o.pow),500);
+  if(o.notif)setTimeout(()=>notif(o.notif),300);
+  if(o.quiz){showQuiz()}
+  beat++;
+  if(o.quiz)return;
+  timer=setTimeout(showBeat,hold(t)+(o.img?800:0)+(o.pow?600:0));
+}
+function go(i){
+  cur=Math.max(0,Math.min(N-1,i));beat=0;clearT();hideBub();setCap('');notif(null);document.querySelector('.qz')?.remove();
+  $('ep').textContent=`EPISODE ${cur+1}`;$('title').textContent=pages[cur].t;
+  syncSheet();$('more').hidden=!MORE[pages[cur].t];
+  [...bars.children].forEach((b,k)=>b.classList.toggle('on',k<=cur));$('num').textContent=`${cur+1} / ${N}`;
+  if(gl){scenes.forEach((s,k)=>{s.group.visible=k===cur;s.labels.forEach(l=>l.el.classList.toggle('on',k===cur))});const s=scenes[cur];s.reset&&s.reset();s.toks.forEach(t=>t.userData.hl=false);aimCamera(reduce)}
+  enterT=now();timer=setTimeout(showBeat,700);
+}
+function tap(){if(beat<pages[cur].b.length)showBeat();else if(cur<N-1)go(cur+1)}
+
+// quiz
+const QUIZ=[['Roy 在外面只有手機，要找誰？','grok','對！Grok 是手機窗口'],['寫程式、做圖做影片，交給誰？','claude','對！Claude 動手做'],['文案裡的日期對不對，誰去查？','agy','對！Antigravity 上網查證'],['圖裡要放正確中文字，交給誰？','codex','對！Codex 圖中文字很準']];
+let qi=0,qs=0,qLock=false;
+function showQuiz(){const d=document.createElement('div');d.className='qz';
+  d.innerHTML=`<div class="ct"><span>考考你</span><span class="score"></span></div><div class="q"></div><div class="opts">${['grok','claude','codex','agy'].map(w=>`<button type="button" class="opt" data-w="${w}">${avHTML(w)}${P[w].n}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+  document.body.appendChild(d);qi=0;qs=0;qShow();
+  d.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('.opt');if(b)qAnswer(b)})}
+function qShow(){const c=document.querySelector('.qz');if(!c)return;
+  if(qi>=QUIZ.length){c.querySelector('.q').textContent=`答對 ${qs} / ${QUIZ.length} 題！`;c.querySelector('.opts').hidden=true;c.querySelector('.fb').textContent=qs===QUIZ.length?'全對，你已經懂這個團隊了':'按「‹」回去複習，再來一次';c.querySelector('.score').textContent='';return}
+  c.querySelector('.q').textContent=QUIZ[qi][0];c.querySelector('.score').textContent=`第 ${qi+1} / ${QUIZ.length} 題`;c.querySelector('.fb').textContent='';
+  c.querySelectorAll('.opt').forEach(b=>{b.className='opt';delete b.dataset.miss});qLock=false}
+function qAnswer(btn){if(qLock)return;const [,ans,msg]=QUIZ[qi];const c=document.querySelector('.qz');
+  if(btn.dataset.w===ans){btn.classList.add('ok');qLock=true;c.querySelector('.fb').textContent=msg;if(!btn.dataset.miss)qs++;
+    if(gl){scenes[cur].toks.forEach(t=>t.userData.hl=t.userData.w===ans)}hideBub();setTimeout(()=>{qi++;qShow()},1300)}
+  else{btn.classList.add('bad');c.querySelector('.fb').textContent='再想想';c.querySelectorAll('.opt').forEach(b=>b.dataset.miss=1)}}
+
+// input
+$('next').onclick=e=>{e.stopPropagation();go(cur+1)};$('prev').onclick=e=>{e.stopPropagation();go(cur-1)};
+$('auto').onclick=e=>{e.stopPropagation();auto=!auto;e.currentTarget.setAttribute('aria-pressed',String(auto));if(auto&&beat>=pages[cur].b.length&&!pages[cur].b.at(-1)[2]?.quiz)showBeat()};
+function syncSheet(){const t=pages[cur].t;if(isWide()&&MORE[t]){$('sheetT').textContent=t;$('sheetB').innerHTML=MORE[t];$('sheet').hidden=false}else $('sheet').hidden=true}
+$('more').onclick=e=>{e.stopPropagation();const t=pages[cur].t;$('sheetT').textContent=t;$('sheetB').innerHTML=MORE[t]||'';$('sheet').hidden=false;if(auto){auto=false;$('auto').setAttribute('aria-pressed','false')}clearT()};
+$('sheetX').onclick=e=>{e.stopPropagation();$('sheet').hidden=true;timer=setTimeout(showBeat,600)};
+document.addEventListener('click',e=>{if(e.target.closest('.ctrl,.qz,.sheet'))return;tap();$('hint').style.opacity=0});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();tap()}else if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
+let tx=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>60&&!e.target.closest('.qz,.ctrl,.sheet')){e.preventDefault();dx<0?go(cur+1):go(cur-1)}});
+setTimeout(()=>$('hint').style.opacity=0,3500);
+
+// camera + render
+const camTarget=gl?new THREE.Vector3():null,lookNow=gl?new THREE.Vector3():null,lookTarget=gl?new THREE.Vector3():null,v=gl?new THREE.Vector3():null;
+function isWide(){return innerWidth>=1000&&innerWidth>=innerHeight}
+function aimCamera(snap){const s=scenes[cur];const wide=isWide();const w=innerWidth-(wide?456:0),h=innerHeight,asp=w/h,t=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+  const fw=s.fit[0],fh=s.fit[1]/(wide?.96:.74);const d=Math.max(fh/2/t,fw/2/(t*asp))*(wide?1:1.06)+(wide?0:1);
+  lookTarget.copy(s.look);camTarget.copy(s.look).add(s.dir.clone().multiplyScalar(d));if(snap){camera.position.copy(camTarget);lookNow.copy(lookTarget)}}
+function resize(){if(!gl)return;const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.setViewOffset(w,h,isWide()?228:0,-h*.02,w,h);camera.updateProjectionMatrix();if(scenes[cur]){aimCamera(false);syncSheet()}}
+addEventListener('resize',resize);
+let last=now();
+function loop(){requestAnimationFrame(loop);const tn=now(),dt=Math.min(.05,tn-last);last=tn;const s=scenes[cur];if(!s)return;const lt=tn-enterT;
+  s.update(lt);s.group.scale.setScalar(.85+.15*ease(clamp01(lt/1)));
+  const k=1-Math.pow(.03,dt);camera.position.lerp(camTarget,k);lookNow.lerp(lookTarget,k);camera.lookAt(lookNow);scene.userData.stars.rotation.y+=dt*.01;
+  s.toks.forEach(o=>{const on=speaker&&speaker.a===o;const sc=o.userData.base*(on?1.15+.05*Math.sin(tn*8):1);o.userData.sp.scale.set(sc,sc,1)});
+  renderer.render(scene,camera);
+  const w=innerWidth,h=innerHeight;
+  s.labels.forEach(l=>{l.obj.getWorldPosition(v);v.y+=l.dy*s.group.scale.y;v.project(camera);const vis=v.z<1&&l.obj.visible!==false&&(!s.labelOn||s.labelOn(l));l.el.style.visibility=vis?'visible':'hidden';l.el.style.transform=`translate(${(v.x+1)/2*w}px,${(1-v.y)/2*h}px) translate(-50%,0)`});
+  if(speaker&&speaker.a){speaker.a.getWorldPosition(v);v.y+=(speaker.a.userData.base||.8)*.62*s.group.scale.y;v.project(camera);
+    const bw=bub.offsetWidth,bh=bub.offsetHeight;let x=(v.x+1)/2*w,y=(1-v.y)/2*h;let left=Math.max(10,Math.min((isWide()?w-456:w)-bw-10,x-bw/2));let top=Math.max(70,y-bh-14);
+    bub.style.setProperty('--tail',`${Math.max(16,Math.min(bw-16,x-left))}px`);const pos=`translate(${left}px,${top}px)`;bub.style.setProperty('--pos',pos);bub.style.transform=pos}
+}
+function placeStaticBubble(){const w=innerWidth,h=innerHeight;const pos=`translate(${Math.max(10,w/2-bub.offsetWidth/2)}px,${h*.42}px)`;bub.style.setProperty('--pos',pos);bub.style.transform=pos}
+if(isWide())$('hint').textContent='點畫面看下一句・右邊是完整說明';
+const hm=location.hash.match(/^#p(\d+)$/);const startPage=hm?Math.min(N,+hm[1])-1:0;
+if(gl){resize();go(startPage);camera.position.copy(camTarget).add(new THREE.Vector3(0,3,8));lookNow.copy(lookTarget);loop()}
+else{go(startPage);setInterval(placeStaticBubble,200)}
+})();
+</script>
+
+</body>
+</html>
